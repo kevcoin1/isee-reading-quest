@@ -159,6 +159,13 @@ pre,.scroll{overflow-x:auto}
 .mtag button{border:2px solid var(--line);background:transparent;border-radius:20px;padding:6px 11px;min-height:36px;font-size:13.5px;font-weight:600;margin:0 6px 6px 0}
 .mtag button.on{background:var(--graph);color:var(--pencil);border-color:var(--graph)}
 .cp{font:600 13.5px Inter;color:var(--soft)}.cp.ok{color:var(--blue)}.cp.late{color:var(--red)}
+details.ah{border:2px solid var(--line);border-radius:12px;margin:0 0 8px;padding:0}
+details.ah>summary{list-style:none;cursor:pointer;display:flex;gap:10px;align-items:flex-start;padding:10px 12px;font-size:14px;color:var(--soft)}
+details.ah>summary::-webkit-details-marker{display:none}
+details.ah>summary b{color:var(--ink,inherit);font-weight:600}
+.ahk{flex:none;width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:700;color:#fff}
+.ahk.g{background:var(--blue)}.ahk.b{background:var(--red)}
+.ahb{padding:0 12px 12px}.ahw{margin:10px 0 0;font-size:15px}
 </style>
 </head>
 <body>
@@ -540,7 +547,7 @@ const MT=[["content","Content gap"],["method","Wrong method"],["timing","Timing"
 const KEY="argyReading1";
 let S={xp:0,streak:{d:"",n:0},stats:{},missed:[],badges:[],plan:{},boss:{},best:0,tests:[],fast:0,chal:0,asked:0};
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
-S.days=S.days||{};S.ver=2;S.mt=S.mt||{};S.mlog=S.mlog||[];
+S.days=S.days||{};S.ver=2;S.mt=S.mt||{};S.mlog=S.mlog||[];S.hist=S.hist||[];
 let saveOK=true;
 const save=()=>{try{S.saved=Date.now();localStorage.setItem(KEY,JSON.stringify(S));saveOK=true}catch(e){saveOK=false}};
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
@@ -575,6 +582,32 @@ function probHTML(p){const tags=`<div class="meta"><span class="tag">${esc(TOPIC
  return tags+(p.ps?psHTML(p):"")+`<p class="q">${body(p.q)}</p><div class="choices">${p.c.map((c,i)=>`<button class="ch" data-i="${i}"><span class="bub">${L[i]}</span>${body(c)}</button>`).join("")}</div>`}
 const plain=s=>String(s).replace(/<[^>]+>/g,"").replace(/&gt;/g,">").replace(/&lt;/g,"<").replace(/&amp;/g,"&");
 function probText(p){return p.f=="qc"?`Quantitative comparison. Given: ${plain(p.g)} Column A: ${plain(p.A)}. Column B: ${plain(p.B)}. Choices: A) Column A is greater B) Column B is greater C) equal D) cannot be determined.`:`${plain(p.q)} Choices: ${p.c.map((c,i)=>L[i]+") "+plain(c)).join("  ")}`}
+
+/* ---------- Answer history (S.hist, additive) ---------- */
+const AHM={p:"Practice",b:"Boss",l:"Lightning",t:"Test"};
+function ahLog(p,pick,ok,m){try{const H=S.hist=Array.isArray(S.hist)?S.hist:[];
+ const e={d:today(),ts:Date.now(),m,id:p.id,t:p.t,k:(pick==null?null:+pick),a:p.a,ok:!!ok};
+ if(p.gen||p.v||!P.includes(p))e.o=JSON.parse(JSON.stringify(p));
+ H.push(e);if(H.length>400)H.splice(0,H.length-400);
+ while(H.length>50&&JSON.stringify(H).length>300000)H.splice(0,20)}catch(x){}}
+function ahProb(e){return e.o||P.find(x=>x.id==e.id)||null}
+let AHF="all",AHN=30;
+function ahDraw(){const box=$("#ahBox");if(!box)return;const H=Array.isArray(S.hist)?S.hist:[];
+ if(!H.length){box.innerHTML=`<p class="note">Every question you answer from now on shows up here. Tap one to see your answer, the correct answer and the explanation.</p>`;return}
+ const all=H.map((e,i)=>[e,i]).reverse(),list=AHF=="miss"?all.filter(([e])=>!e.ok):all,miss=H.filter(e=>!e.ok).length;
+ box.innerHTML=`<p class="note" style="margin:4px 0 10px">${H.length} answered · ${miss} missed. Tap a question to open it.</p>
+ <div class="row" style="margin-bottom:10px"><button class="btn ${AHF=="all"?"":"ghost"}" data-ahf="all">All</button><button class="btn ${AHF=="miss"?"":"ghost"}" data-ahf="miss">Misses only</button></div>
+ ${list.length?list.slice(0,AHN).map(([e,i])=>{const p=ahProb(e),q=p?plain(p.q||(p.A!=null?"Compare "+p.A+" and "+p.B:"")).replace(/\s+/g," ").trim():"";
+  return `<details class="ah" data-i="${i}"><summary><span class="ahk ${e.ok?"g":"b"}">${e.ok?"✓":(e.k==null?"–":"✗")}</span><span class="ahs">${esc(e.d)} · ${esc(AHM[e.m]||"")} · ${esc(TOPICS[e.t]||e.t||"")}<br><b>${esc(q.length>80?q.slice(0,78)+"…":(q||"Question"))}</b></span></summary><div class="ahb"></div></details>`}).join(""):`<p class="note">No misses here. Nice work!</p>`}
+ ${list.length>AHN?`<button class="btn ghost" id="ahMore" style="margin-top:10px">Show more</button>`:""}`;
+ $$("#ahBox [data-ahf]").forEach(b=>b.onclick=()=>{AHF=b.dataset.ahf;AHN=30;ahDraw()});
+ const mo=$("#ahMore");if(mo)mo.onclick=()=>{AHN+=30;ahDraw()};
+ $$("#ahBox details.ah").forEach(d=>d.ontoggle=()=>{if(!d.open||d.dataset.r)return;d.dataset.r=1;const e=H[+d.dataset.i],p=ahProb(e),b=d.querySelector(".ahb");
+  if(!p){b.innerHTML=`<p class="note">This question is no longer in the app.</p>`;return}
+  const pick=e.k==null?-1:e.k;
+  b.innerHTML=probHTML(p)+`<p class="ahw">${e.k==null?"No answer given (skipped).":"Your answer: <b>"+L[e.k]+"</b>."} Correct answer: <b>${L[p.a]}</b>.</p>`+fbHTML(p,pick,e.ok,0);
+  mark(b,p,pick);b.querySelectorAll(".mtag").forEach(x=>x.remove());b.querySelectorAll("details.psg").forEach(x=>x.open=false)});
+}
 function mtHTML(p){return `<div class="mtag" data-id="${esc(p.id)}" data-t="${esc(p.t)}"><b>Why did I miss it? (optional, saved to my mistake log)</b>${MT.map(m=>`<button data-m="${m[0]}">${m[1]}</button>`).join("")}</div>`}
 function fbHTML(p,pick,ok,xp){const body=p.gen?esc:(s=>s);return `<div class="fb"><div class="v ${ok?"g":"b"}">${ok?["Nailed it.","Correct!","Clean solve.","Yes! That's the trick."][Math.floor(Math.random()*4)]:"Not this time — the answer is "+L[p.a]+"."}</div>${xp?`<div class="xpf">+${xp} XP</div>`:""}<p>${body(p.x)}</p>${p.tr?`<p class="trap"><b>Trap check:</b> ${body(p.tr)}</p>`:""}${ok?"":mtHTML(p)}</div>`}
 
@@ -655,7 +688,7 @@ function nextP(){if(pExtra.length)pcur=pExtra.shift();else{if(!pq.length)buildQu
   try{const t=$("#pTopic").value=="mix"?pcur.t:$("#pTopic").value;const r=await genProblems(t,3,`on the topic “${TOPICS[t]}”`);if(!r.length)throw 0;queueFront(r);g.textContent=r.length+" new problems queued up next!"}catch(e){g.textContent="Coach couldn't write them now. Try again later.";g.disabled=false}}}
 function bindChoices(box,p,fn){box.querySelectorAll(".ch").forEach(b=>b.onclick=()=>fn(+b.dataset.i,box,p))}
 function mark(box,p,i){box.querySelectorAll(".ch").forEach(b=>{const k=+b.dataset.i;b.disabled=true;if(k==p.a)b.classList.add("good");else if(k==i)b.classList.add("bad")})}
-function answerP(i,box,p){if(pAnswered)return;pAnswered=true;const ok=i==p.a,secs=(Date.now()-t0)/1000;mark(box,p,i);record(p,ok);logTime(p,secs);
+function answerP(i,box,p){if(pAnswered)return;pAnswered=true;const ok=i==p.a,secs=(Date.now()-t0)/1000;mark(box,p,i);record(p,ok);ahLog(p,i,ok,"p");logTime(p,secs);
  let xp=0;if(ok){combo++;xp=10*p.l;if(coach1.hints)xp=Math.ceil(xp/2);if(secs<40&&!coach1.hints){xp+=5;S.fast++;if(S.fast>=10)badge("speed")}
   if(combo>=5)xp*=2;else if(combo>=3)xp=Math.round(xp*1.5);if(p.l==3){S.chal++;if(S.chal>=10)badge("chal")}
   if(combo==5)badge("combo5");if(combo==10)badge("combo10");addXP(xp)}else combo=0;
@@ -675,7 +708,7 @@ function startBoss(k){const pool=P.filter(p=>p.t==k);const q=[...shuffle(pool.fi
 function drawArena(){$("#hearts").innerHTML=[0,1,2].map(i=>`<svg width="26" height="24" viewBox="0 0 26 24" aria-label="${i<B.hearts?"heart":"lost heart"}"><path d="M13 22S2 15 2 8a5.5 5.5 0 0 1 11-2 5.5 5.5 0 0 1 11 2c0 7-11 14-11 14z" fill="${i<B.hearts?"#d4271c":"none"}" stroke="#d4271c" stroke-width="2"/></svg>`).join("");$("#bHp").style.width=(100-B.hits*20)+"%"}
 function nextBoss(){const box=$("#bCard");B.cur=B.q.shift();if(!B.cur){endBoss(false);return}
  B.ans=false;B.t0=Date.now();box.innerHTML=probHTML(B.cur)+`<div id="bFb"></div><div class="row" style="margin-top:16px"><button class="btn" id="bNext" hidden>Next attack</button></div>`;coach2.set(B.cur);
- bindChoices(box,B.cur,(i,box,p)=>{if(B.ans)return;B.ans=true;const ok=i==p.a;mark(box,p,i);record(p,ok);logTime(p,(Date.now()-B.t0)/1000);coach2.answered(i);
+ bindChoices(box,B.cur,(i,box,p)=>{if(B.ans)return;B.ans=true;const ok=i==p.a;mark(box,p,i);record(p,ok);ahLog(p,i,ok,"b");logTime(p,(Date.now()-B.t0)/1000);coach2.answered(i);
   if(ok){B.hits++;$("#bHp").parentElement.classList.remove("shake");void $("#bHp").offsetWidth;$("#bHp").parentElement.classList.add("shake");addXP(10*p.l)}else{B.hearts--;box.classList.remove("shake");void box.offsetWidth;box.classList.add("shake")}
   drawArena();$("#bFb").innerHTML=fbHTML(p,i,ok,ok?10*p.l:0);const n=$("#bNext");n.hidden=false;
   if(B.hits>=5){n.textContent="Finish the boss";n.onclick=()=>endBoss(true)}else if(B.hearts<=0){n.textContent="See result";n.onclick=()=>endBoss(false)}else n.onclick=nextBoss})}
@@ -692,7 +725,7 @@ let LT=null;
 function drawLightning(){$("#lBox").innerHTML=`<div class="row" style="justify-content:space-between"><div><div class="note">Your record</div><div class="score">${S.best}</div></div><button class="btn yel" id="lGo" style="font-size:19px;padding:14px 26px">Start 6:00 passage drill</button></div>`;$("#lGo").onclick=startLightning}
 function startLightning(){const id=shuffle(Object.keys(PS))[0];LT={q:P.filter(p=>p.ps==id),n:0,c:0,log:[],end:Date.now()+360000,max:6};lNext();LT.timer=setInterval(()=>{const s=Math.max(0,Math.ceil((LT.end-Date.now())/1000));const c=$("#lClock");if(c){c.textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0");c.classList.toggle("low",s<=20)}if(s<=0)endLightning()},250)}
 function lNext(){if(LT.max&&LT.n>=LT.max){endLightning();return}const p=LT.q[LT.n%LT.q.length];LT.cur=p;LT.t0=Date.now();$("#lBox").innerHTML=`<div class="tbar"><span class="clock" id="lClock">6:00</span><b>Correct: ${LT.c}</b></div>`+probHTML(p);
- bindChoices($("#lBox"),p,(i,box,p)=>{const ok=i==p.a;record(p,ok);logTime(p,(Date.now()-LT.t0)/1000);if(ok)LT.c++;LT.log.push([p,i]);LT.n++;lNext()})}
+ bindChoices($("#lBox"),p,(i,box,p)=>{const ok=i==p.a;record(p,ok);ahLog(p,i,ok,"l");logTime(p,(Date.now()-LT.t0)/1000);if(ok)LT.c++;LT.log.push([p,i]);LT.n++;lNext()})}
 function endLightning(){clearInterval(LT.timer);const c=LT.c;const rec=c>S.best;if(rec)S.best=c;save();addXP(c*5);if(c>=6)badge("light15");if(rec&&c>0)confetti();
  const miss=LT.log.filter(([p,i])=>i!=p.a);
  $("#lBox").innerHTML=`<div class="score">${c}</div><p class="lead">${rec?"New record! ":""}${c} correct out of ${LT.log.length} tried. +${c*5} XP.</p>${miss.length?`<h3 style="margin:10px 0">Review the ones that got away</h3>`+miss.map(([p,i])=>`<div class="panel" style="margin-bottom:10px">${probHTML(p)}${fbHTML(p,i,false,0)}</div>`).join(""):""}<button class="btn" id="lAgain">Go again</button>`;
@@ -721,7 +754,7 @@ function drawTest(){const p=TS.q[TS.i];
  $("#tFlag").onclick=()=>{TS.flag[TS.i]=!TS.flag[TS.i];drawTest()};$("#tDone").onclick=()=>{const blank=TS.ans.filter(a=>a==null).length;if(blank&&!$("#tDone").dataset.sure){$("#tDone").dataset.sure=1;$("#tDone").textContent=blank+" blank — submit anyway?";return}finishTest()};
  $$("#tBox .qnav button").forEach(b=>b.onclick=()=>{TS.i=+b.dataset.k;drawTest()})}
 function finishTest(){if(!TS)return;clearInterval(TS.timer);let c=0;const per={};
- TS.q.forEach((p,k)=>{const ok=TS.ans[k]==p.a;if(ok)c++;const s=per[p.t]||(per[p.t]={n:0,c:0});s.n++;if(ok)s.c++;record(p,ok)});
+ TS.q.forEach((p,k)=>{const ok=TS.ans[k]==p.a;if(ok)c++;const s=per[p.t]||(per[p.t]={n:0,c:0});s.n++;if(ok)s.c++;record(p,ok);ahLog(p,TS.ans[k],ok,"t")});
  S.tests.push({d:today(),n:TS.n,c,u:Math.round((TS.n==36?2100:720)-Math.max(0,(TS.end-Date.now())/1000))});save();addXP(c*10+50);if(TS.n==36)badge("full");if(c==TS.n)badge("perfect");if(c/TS.n>=.8)confetti();
  const pct=Math.round(c/TS.n*100),T=TS;TS=null;
  $("#tBox").innerHTML=`<div class="row" style="align-items:flex-end;gap:24px"><div><div class="note">Score</div><div class="score">${c}/${T.n}</div></div><div><b>${pct}%</b> · +${c*10+50} XP<br><span class="note">${pct>=85?"Flying colors. Keep this sharp.":pct>=70?"Strong. Hunt down the misses below.":"Good baseline. The misses below are your study map."}</span>${T.n==SEC.n?`<br><span class="note">Practice scaled-score estimate: <b>${760+Math.round(180*c/T.n)}</b> on the 760–940 scale (rough estimate, not official)</span>`:""}</div></div>
@@ -801,6 +834,7 @@ function drawProgress(){const days=Object.entries(S.days).sort((a,b)=>a[0]<b[0]?
  <div class="panel" style="margin-bottom:20px"><h3>Accuracy &amp; speed by topic</h3><div class="scroll"><table class="stack"><thead><tr><th>Topic</th><th>Tried</th><th>Correct</th><th>Avg time</th></tr></thead><tbody>${Object.entries(TOPICS).map(([k,v])=>{const s=S.stats[k]||{n:0,c:0};return `<tr><td>${v}</td><td>${s.n}</td><td>${s.n?Math.round(s.c/s.n*100)+"%":"–"}</td><td>${s.q?Math.round(s.s/s.q)+" s":"–"}</td></tr>`}).join("")}</tbody></table></div><p class="note">Time runs from when a problem appears until he answers; any single wait over 5 minutes counts as 5. Real test pace: about 5½ minutes per passage, or just under a minute per question.</p></div>
  <div class="panel" style="margin-bottom:20px"><h3>Session log</h3>${days.length?`<div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Problems</th><th>Correct</th><th>Time</th><th>Sec/Q</th><th>XP</th><th>Topics worked</th></tr></thead><tbody>${days.map(([d,r])=>`<tr><td>${new Date(d+"T12:00").toLocaleDateString([], {weekday:"short",month:"short",day:"numeric"})}</td><td>${r.n}</td><td>${r.n?Math.round(r.c/r.n*100)+"%":"–"}</td><td>${fmtMin(r.sec)}</td><td>${r.qn?Math.round(r.qt/r.qn):"–"}</td><td>${r.xp}</td><td>${Object.entries(r.top).map(([k,t])=>`${TOPICS[k]?TOPICS[k].split(/[ ,&]/)[0]:"Coach"} ${t.c}/${t.n}`).join(", ")}</td></tr>`).join("")}</tbody></table></div>`:`<p class="note">Nothing logged yet.</p>`}
   ${S.tests.length?`<h3 style="margin:18px 0 6px">Practice tests</h3><table><tr><th>Date</th><th>Test</th><th>Time used</th><th style="text-align:right">Score</th></tr>${S.tests.map(t=>`<tr><td>${esc(t.d)}</td><td>${t.n==36?"Full section":"Mini"}</td><td>${t.u!=null?Math.floor(t.u/60)+":"+String(t.u%60).padStart(2,"0"):"–"}</td><td style="text-align:right">${t.c}/${t.n} (${Math.round(t.c/t.n*100)}%)</td></tr>`).join("")}</table>`:""}</div>
+ <div class="panel" style="margin-bottom:20px"><h3>Answer history</h3><div id="ahBox"></div></div>
  <div class="panel" style="margin-bottom:20px"><h3>Mistake log</h3>${(()=>{const mtc=S.mt||{},tot=MT.reduce((a,m)=>a+(mtc[m[0]]||0),0);if(!tot)return `<p class="note">After a missed question, tap “Why did I miss it?” on the feedback card. Patterns show up here.</p>`;
   const top=MT.slice().sort((a,b)=>(mtc[b[0]]||0)-(mtc[a[0]]||0))[0];const recent=(S.mlog||[]).slice(-8).reverse();
   return `<div class="mast">${MT.map(m=>`<div class="mrow"><span>${m[1]}</span><div class="bar"><i style="width:${(mtc[m[0]]||0)/tot*100}%"></i></div><em>${mtc[m[0]]||0}</em></div>`).join("")}</div>
@@ -814,7 +848,7 @@ function drawProgress(){const days=Object.entries(S.days).sort((a,b)=>a[0]<b[0]?
   <p class="note" id="bkMsg"></p></div>
   <div class="panel"><h3>Coach settings</h3>${sample?`<p>Live Coach is on: this page is running inside Claude.</p>`:`<p class="note" style="margin:4px 0 10px">The hints, explanations and trap notes work everywhere. For live chat with Coach outside Claude, a parent can paste an Anthropic API key from console.anthropic.com. It is stored only in this browser and sent only to Anthropic. Usage is billed to that account (typically a few cents a session).</p>
    <div class="row"><input type="password" id="keyIn" placeholder="${apiKey()?"Key saved · paste a new one to replace":"sk-ant-..."}" autocomplete="off" style="flex:1;min-width:200px" aria-label="Anthropic API key"><button class="btn" id="keySave">Save key</button>${apiKey()?`<button class="btn ghost" id="keyDel">Remove</button>`:""}</div><p class="note" id="keyMsg">${apiKey()?"Live Coach is on.":"Live Coach is off."}</p>`}</div></div>`;
- $$("#progBox [data-act]").forEach(b=>b.onclick=()=>act(b.dataset.act));const gm=$("#goMiss");if(gm)gm.onclick=e=>{e.preventDefault();act("practice:mix:miss")};
+ ahDraw();$$("#progBox [data-act]").forEach(b=>b.onclick=()=>act(b.dataset.act));const gm=$("#goMiss");if(gm)gm.onclick=e=>{e.preventDefault();act("practice:mix:miss")};
  const msg=t=>$("#bkMsg").textContent=t;$("#repBtn").onclick=sendReport;
  if($("#bkDown"))$("#bkDown").onclick=()=>{try{const blob=new Blob([JSON.stringify(S)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="argy-isee-progress-"+today()+".json";document.body.appendChild(a);a.click();a.remove();msg("Backup downloaded. Keep it somewhere safe.")}catch(e){msg("Download isn't allowed here. Use Copy backup code instead.")}};
  $("#bkCopy").onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S));msg("Backup code copied. Paste it into a note or email to keep it.")}catch(e){$("#bkText").value=JSON.stringify(S);$("#bkText").closest("details").open=true;msg("Copy it from the box below.")}};
