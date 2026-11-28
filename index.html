@@ -165,7 +165,7 @@ details.ah>summary::-webkit-details-marker{display:none}
 details.ah>summary b{color:var(--ink,inherit);font-weight:600}
 .ahk{flex:none;width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:700;color:#fff}
 .ahk.g{background:var(--blue)}.ahk.b{background:var(--red)}
-.ahb{padding:0 12px 12px}.ahw{margin:10px 0 0;font-size:15px}
+.ahb{padding:0 12px 12px}.ahrev .ahnav{margin-bottom:10px}.ahw{margin:10px 0 0;font-size:15px}
 </style>
 </head>
 <body>
@@ -603,11 +603,29 @@ function ahDraw(){const box=$("#ahBox");if(!box)return;const H=Array.isArray(S.h
  $$("#ahBox [data-ahf]").forEach(b=>b.onclick=()=>{AHF=b.dataset.ahf;AHN=30;ahDraw()});
  const mo=$("#ahMore");if(mo)mo.onclick=()=>{AHN+=30;ahDraw()};
  $$("#ahBox details.ah").forEach(d=>d.ontoggle=()=>{if(!d.open||d.dataset.r)return;d.dataset.r=1;const e=H[+d.dataset.i],p=ahProb(e),b=d.querySelector(".ahb");
-  if(!p){b.innerHTML=`<p class="note">This question is no longer in the app.</p>`;return}
-  const pick=e.k==null?-1:e.k;
-  b.innerHTML=probHTML(p)+`<p class="ahw">${e.k==null?"No answer given (skipped).":"Your answer: <b>"+L[e.k]+"</b>."} Correct answer: <b>${L[p.a]}</b>.</p>`+fbHTML(p,pick,e.ok,0);
-  mark(b,p,pick);b.querySelectorAll(".mtag").forEach(x=>x.remove());b.querySelectorAll("details.psg").forEach(x=>x.open=false)});
+  ahFill(b,e,true)});
 }
+function ahFill(b,e,shut){const p=ahProb(e);
+ if(!p){b.innerHTML=`<p class="note">This question is no longer in the app.</p>`;return}
+ const pick=e.k==null?-1:e.k;
+ b.innerHTML=probHTML(p)+`<p class="ahw">${e.k==null?"No answer given (skipped).":"Your answer: <b>"+L[e.k]+"</b>."} Correct answer: <b>${L[p.a]}</b>.</p>`+fbHTML(p,pick,e.ok,0);
+ mark(b,p,pick);b.querySelectorAll(".mtag").forEach(x=>x.remove());if(shut)b.querySelectorAll("details.psg").forEach(x=>x.open=false)}
+/* Previous question: step back through this session's answers without changing anything. */
+const AH0=Date.now();
+function ahPrev(box,sel,m,since,skipLast,resume){const nb=box.querySelector(sel);if(!nb)return;const row=nb.parentElement;
+ const H=(Array.isArray(S.hist)?S.hist:[]).filter(e=>e.m==m&&e.ts>=since),list=skipLast()?H.slice(0,-1):H;
+ let b=row.querySelector(".ahPrev");if(!list.length){if(b)b.remove();return}
+ if(!b){b=document.createElement("button");b.className="btn ghost ahPrev";b.textContent="◀ Previous question";row.prepend(b)}
+ b.onclick=()=>ahLook(box,list,list.length-1,resume)}
+function ahLook(box,list,j,resume){let rv=box.querySelector(".ahrev");
+ if(!rv){rv=document.createElement("div");rv.className="ahrev";[...box.children].forEach(x=>{x.dataset.ahd=x.style.display;x.style.display="none"});box.prepend(rv);rv.dataset.t=Date.now()}
+ const e=list[j];
+ rv.innerHTML=`<div class="row ahnav"><span class="tag">Looking back · ${j+1} of ${list.length} this session</span></div><div class="ahq"></div>
+ <div class="row" style="margin-top:16px"><button class="btn ghost" data-ahj="${j-1}" ${j<1?"disabled":""}>◀ Earlier</button><button class="btn ghost" data-ahj="${j+1}" ${j>=list.length-1?"disabled":""}>Later ▶</button><button class="btn yel" data-ahx="1">Jump to current question ⏭</button></div>`;
+ ahFill(rv.querySelector(".ahq"),e,false);
+ rv.querySelectorAll("[data-ahj]").forEach(x=>x.onclick=()=>ahLook(box,list,+x.dataset.ahj,resume));
+ rv.querySelector("[data-ahx]").onclick=()=>{const ms=Date.now()-(+rv.dataset.t);rv.remove();[...box.children].forEach(x=>{x.style.display=x.dataset.ahd||"";delete x.dataset.ahd});if(resume)resume(ms);box.scrollIntoView({block:"nearest"})};
+ box.scrollIntoView({block:"nearest"})}
 function mtHTML(p){return `<div class="mtag" data-id="${esc(p.id)}" data-t="${esc(p.t)}"><b>Why did I miss it? (optional, saved to my mistake log)</b>${MT.map(m=>`<button data-m="${m[0]}">${m[1]}</button>`).join("")}</div>`}
 function fbHTML(p,pick,ok,xp){const body=p.gen?esc:(s=>s);return `<div class="fb"><div class="v ${ok?"g":"b"}">${ok?["Nailed it.","Correct!","Clean solve.","Yes! That's the trick."][Math.floor(Math.random()*4)]:"Not this time — the answer is "+L[p.a]+"."}</div>${xp?`<div class="xpf">+${xp} XP</div>`:""}<p>${body(p.x)}</p>${p.tr?`<p class="trap"><b>Trap check:</b> ${body(p.tr)}</p>`:""}${ok?"":mtHTML(p)}</div>`}
 
@@ -684,7 +702,7 @@ function nextP(){if(pExtra.length)pcur=pExtra.shift();else{if(!pq.length)buildQu
  if(!pcur){box.innerHTML=`<h3>Nothing here yet</h3><p class="note">${$("#pLevel").value=="miss"?"No missed problems to review. Nice work!":"No problems match. Try another filter."}</p>`;return}
  pAnswered=false;t0=Date.now();box.innerHTML=probHTML(pcur)+`<div id="pFb"></div><div class="row" style="margin-top:16px"><button class="btn" id="pNext">Skip</button>${live()?'<button class="btn ghost" id="pGen">Coach: make 3 new challenge problems</button>':""}</div>`;
  coach1.set(pcur);bindChoices(box,pcur,answerP);
- $("#pNext").onclick=nextP;const g=$("#pGen");if(g)g.onclick=async()=>{g.disabled=true;g.textContent="Coach is writing problems...";
+ $("#pNext").onclick=nextP;ahPrev(box,"#pNext","p",AH0,()=>pAnswered,ms=>{t0+=ms});const g=$("#pGen");if(g)g.onclick=async()=>{g.disabled=true;g.textContent="Coach is writing problems...";
   try{const t=$("#pTopic").value=="mix"?pcur.t:$("#pTopic").value;const r=await genProblems(t,3,`on the topic “${TOPICS[t]}”`);if(!r.length)throw 0;queueFront(r);g.textContent=r.length+" new problems queued up next!"}catch(e){g.textContent="Coach couldn't write them now. Try again later.";g.disabled=false}}}
 function bindChoices(box,p,fn){box.querySelectorAll(".ch").forEach(b=>b.onclick=()=>fn(+b.dataset.i,box,p))}
 function mark(box,p,i){box.querySelectorAll(".ch").forEach(b=>{const k=+b.dataset.i;b.disabled=true;if(k==p.a)b.classList.add("good");else if(k==i)b.classList.add("bad")})}
@@ -693,7 +711,7 @@ function answerP(i,box,p){if(pAnswered)return;pAnswered=true;const ok=i==p.a,sec
   if(combo>=5)xp*=2;else if(combo>=3)xp=Math.round(xp*1.5);if(p.l==3){S.chal++;if(S.chal>=10)badge("chal")}
   if(combo==5)badge("combo5");if(combo==10)badge("combo10");addXP(xp)}else combo=0;
  $("#combo").textContent="Combo "+combo+(combo>=5?" · XP ×2":combo>=3?" · XP ×1.5":"");
- $("#pFb").innerHTML=fbHTML(p,i,ok,xp);$("#pNext").textContent="Next problem";coach1.answered(i)}
+ $("#pFb").innerHTML=fbHTML(p,i,ok,xp);$("#pNext").textContent="Next problem";coach1.answered(i);ahPrev($("#pCard"),"#pNext","p",AH0,()=>pAnswered,ms=>{t0+=ms})}
 $("#pTopic").onchange=$("#pLevel").onchange=()=>{buildQueue();nextP()};
 
 /* ---------- Boss battles ---------- */
@@ -704,13 +722,13 @@ function drawBosses(){$("#bossGrid").innerHTML=Object.keys(TOPICS).map(k=>`<butt
  $$("#bossGrid .boss").forEach(b=>b.onclick=()=>startBoss(b.dataset.b))}
 let B=null;
 function startBoss(k){const pool=P.filter(p=>p.t==k);const q=[...shuffle(pool.filter(p=>p.l==3)),...shuffle(pool.filter(p=>p.l==2)),...shuffle(pool.filter(p=>p.l==1))];
- B={k,q,hits:0,hearts:3,cur:null,done:false};$("#bossPick").hidden=true;$("#bossFight").hidden=false;$("#bName").textContent=BOSSES[k];drawArena();nextBoss()}
+ B={k,q,hits:0,hearts:3,cur:null,done:false,st:Date.now()};$("#bossPick").hidden=true;$("#bossFight").hidden=false;$("#bName").textContent=BOSSES[k];drawArena();nextBoss()}
 function drawArena(){$("#hearts").innerHTML=[0,1,2].map(i=>`<svg width="26" height="24" viewBox="0 0 26 24" aria-label="${i<B.hearts?"heart":"lost heart"}"><path d="M13 22S2 15 2 8a5.5 5.5 0 0 1 11-2 5.5 5.5 0 0 1 11 2c0 7-11 14-11 14z" fill="${i<B.hearts?"#d4271c":"none"}" stroke="#d4271c" stroke-width="2"/></svg>`).join("");$("#bHp").style.width=(100-B.hits*20)+"%"}
 function nextBoss(){const box=$("#bCard");B.cur=B.q.shift();if(!B.cur){endBoss(false);return}
- B.ans=false;B.t0=Date.now();box.innerHTML=probHTML(B.cur)+`<div id="bFb"></div><div class="row" style="margin-top:16px"><button class="btn" id="bNext" hidden>Next attack</button></div>`;coach2.set(B.cur);
+ B.ans=false;B.t0=Date.now();box.innerHTML=probHTML(B.cur)+`<div id="bFb"></div><div class="row" style="margin-top:16px"><button class="btn" id="bNext" hidden>Next attack</button></div>`;coach2.set(B.cur);ahPrev(box,"#bNext","b",B.st,()=>B.ans,ms=>{B.t0+=ms});
  bindChoices(box,B.cur,(i,box,p)=>{if(B.ans)return;B.ans=true;const ok=i==p.a;mark(box,p,i);record(p,ok);ahLog(p,i,ok,"b");logTime(p,(Date.now()-B.t0)/1000);coach2.answered(i);
   if(ok){B.hits++;$("#bHp").parentElement.classList.remove("shake");void $("#bHp").offsetWidth;$("#bHp").parentElement.classList.add("shake");addXP(10*p.l)}else{B.hearts--;box.classList.remove("shake");void box.offsetWidth;box.classList.add("shake")}
-  drawArena();$("#bFb").innerHTML=fbHTML(p,i,ok,ok?10*p.l:0);const n=$("#bNext");n.hidden=false;
+  drawArena();$("#bFb").innerHTML=fbHTML(p,i,ok,ok?10*p.l:0);const n=$("#bNext");n.hidden=false;ahPrev(box,"#bNext","b",B.st,()=>B.ans,ms=>{B.t0+=ms});
   if(B.hits>=5){n.textContent="Finish the boss";n.onclick=()=>endBoss(true)}else if(B.hearts<=0){n.textContent="See result";n.onclick=()=>endBoss(false)}else n.onclick=nextBoss})}
 function endBoss(win){const box=$("#bCard");B.done=true;
  if(win){const first=!S.boss[B.k];S.boss[B.k]=true;save();confetti();addXP(first?150:50);badge("boss1");if(Object.keys(TOPICS).every(k=>S.boss[k]))badge("bossAll");
