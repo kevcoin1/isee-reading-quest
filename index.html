@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Argy's Reading Quest</title>
+<meta name="description" content="ISEE Middle Level Reading Comprehension practice: study plan, practice problems, boss battles, test simulations and progress log.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Reading Quest">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffab91">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=Inter:wght@400;500;600;700&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, evidence-first reading coach
+   IDEA: an open book with margin notes that turns into a quest log
+   PICTURE: an open book with a bookmark
+   COLOUR and TYPE: peach band, deep brown ink, teal accent; Archivo 900 + Inter + Kalam
+   LAYOUT: passage box above each question so evidence is always in view */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfcfe,#15181d);--grid:light-dark(#fde9e2,#33211c);--ink:light-dark(#1d1f24,#eef0f4);--soft:light-dark(#5b6170,#a3aab8);
+--card:light-dark(#ffffff,#1d222a);--line:light-dark(#d4d9e2,#323946);
+--pencil:#ffab91;--pencil2:#ff8a65;--graph:#3b1208;--blue:light-dark(#1f56d1,#7aa5ff);--red:light-dark(#d4271c,#ff7a70);--pink:#2a9d8f;
+--blueBg:light-dark(#e8efff,#1b2a4a);--redBg:light-dark(#fdebea,#47201e);--note:light-dark(#eef8f6,#1c2e2b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;background-color:var(--bg);
+background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h2{font-size:clamp(26px,4vw,36px);font-weight:900}h3{font-size:19px;font-weight:700}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+header{position:sticky;top:0;z-index:20;background:var(--pencil);color:var(--graph);border-bottom:3px solid var(--graph)}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px max(4vw,14px)}
+.brand{font:900 22px/1 Archivo,sans-serif;letter-spacing:-.01em;margin-right:auto}
+.brand small{display:block;font:600 13px Inter,sans-serif;opacity:.75;margin-top:3px}
+.lvl{display:flex;align-items:center;gap:10px}
+.lvlnum{width:44px;height:44px;border-radius:50%;background:var(--graph);color:var(--pencil);display:grid;place-items:center;font:900 19px Archivo}
+.xpbox{width:min(220px,42vw)}.xpbox b{font-size:13px;display:block}
+.bar{height:10px;background:#fff6;border:2px solid var(--graph);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--graph);transition:width .5s}
+.streak{font:700 13px Inter;background:var(--graph);color:var(--pencil);padding:6px 10px;border-radius:20px;white-space:nowrap}
+nav{display:flex;gap:4px;overflow-x:auto;padding:0 max(4vw,14px) 8px}
+nav a{flex:none;color:var(--graph);text-decoration:none;font:700 14px Inter;padding:9px 13px;border-radius:9px;min-height:40px;display:flex;align-items:center}
+nav a.on{background:var(--graph);color:var(--pencil)}
+main{max-width:1240px;margin:0 auto;padding:clamp(18px,3vw,36px) max(4vw,14px) 80px}
+.view{display:none}.view.on{display:block}
+.lead{color:var(--soft);max-width:68ch;margin:8px 0 20px}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:clamp(16px,2.4vw,26px)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.btn{border:2px solid var(--graph);background:var(--graph);color:var(--pencil);border-radius:11px;padding:10px 16px;min-height:44px;font-weight:700}
+:root[data-theme=dark] .btn,.btn{}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.yel{background:var(--pencil);color:var(--graph);border-color:var(--graph)}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+select,input[type=text],input[type=password],textarea{font:16px Inter;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);min-height:44px}
+label.f{display:grid;gap:4px;font-weight:600;font-size:14px}
+/* problem card */
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;font-size:13px;font-weight:700}
+.tag{padding:4px 10px;border-radius:20px;background:var(--grid);color:var(--ink)}
+.tag.l3{background:var(--pink);color:#2a0d14}.tag.l1{background:var(--blueBg)}
+.q{font-size:clamp(18px,2.2vw,21px);line-height:1.5;margin:0 0 16px}
+.given{font-weight:600;margin-bottom:10px}
+.cols{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--graph);border-radius:12px;overflow:hidden;margin-bottom:16px}
+:root[data-theme=dark] .cols{border-color:var(--line)}
+.cols div{padding:14px;text-align:center;font-size:20px;font-weight:600}.cols div+div{border-left:2px solid var(--line)}
+.cols small{display:block;font:700 12px Inter;color:var(--soft);margin-bottom:4px}
+.choices{display:grid;gap:10px}
+.ch{display:flex;align-items:center;gap:14px;text-align:left;width:100%;padding:12px 14px;border:2px solid var(--line);background:var(--card);border-radius:12px;min-height:52px;font-size:17px}
+.ch:hover:not(:disabled){border-color:var(--graph)}
+.ch .bub{flex:none;width:34px;height:34px;border-radius:50%;border:2px solid currentColor;display:grid;place-items:center;font:700 15px Archivo}
+.ch.pick .bub{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.ch.good{border-color:var(--blue);background:var(--blueBg)}.ch.good .bub{background:var(--blue);color:#fff;border-color:var(--blue)}
+.ch.bad{border-color:var(--red);background:var(--redBg)}.ch.bad .bub{background:var(--red);color:#fff;border-color:var(--red)}
+.fb{margin-top:16px;padding:14px 16px;border-radius:12px;border:2px dashed var(--line)}
+.fb .v{font:900 20px Archivo;margin-bottom:4px}.fb .v.g{color:var(--blue)}.fb .v.b{color:var(--red)}
+.fb p{margin:6px 0}.trap{font-size:15px;color:var(--soft)}
+.xpf{font:700 14px Inter;color:var(--blue)}
+/* coach */
+.coach{position:sticky;top:130px}
+@media(max-width:900px){.coach{position:static}}
+.coach .head{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.coach .av{flex:none;width:46px;height:46px}
+.log{display:grid;gap:10px;max-height:46vh;overflow-y:auto;padding-right:4px;margin-bottom:12px}
+.msg{padding:10px 13px;border-radius:12px;font-size:15.5px;white-space:pre-wrap}
+.msg.c{background:var(--note);font-family:Kalam,cursive;font-size:18px;line-height:1.4;border:1px solid var(--line)}
+.msg.u{background:var(--blueBg);justify-self:end;max-width:88%}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chip{border:2px solid var(--line);background:transparent;border-radius:20px;padding:7px 12px;min-height:38px;font-size:14px;font-weight:600}
+.ask{display:flex;gap:8px}.ask input{flex:1}
+.note{font-size:13px;color:var(--soft)}
+/* home */
+.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;margin-bottom:22px}
+@media(max-width:800px){.hero{grid-template-columns:minmax(0,1fr)}}
+.mission{background:var(--graph);color:#fff;border-radius:18px;padding:clamp(18px,3vw,30px);position:relative;overflow:hidden}
+.mission h2{color:var(--pencil)}.mission p{color:#d9dce3}
+.mission svg{position:absolute;right:-20px;bottom:-30px;width:200px;opacity:.9}
+.mission .btn{background:var(--pencil);color:var(--graph);border-color:var(--pencil)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
+.tile{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:6px;min-height:120px}
+.tile:hover{border-color:var(--graph)}.tile b{font:900 19px Archivo}.tile span{color:var(--soft);font-size:14.5px}
+.mast{display:grid;gap:9px}.mrow{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:14.5px}
+.mrow .bar{background:var(--grid);border-color:var(--line)}.mrow .bar i{background:var(--blue)}.mrow em{font-style:normal;text-align:right;font-weight:700}
+@media(max-width:520px){.mrow{grid-template-columns:minmax(0,1fr) 4em}.mrow .bar{grid-column:1/-1;order:3}}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:12px}
+.bdg{text-align:center;font-size:12.5px;font-weight:600;color:var(--soft)}
+.bdg i{display:grid;place-items:center;margin:0 auto 6px;width:62px;height:62px;border-radius:50%;border:3px dashed var(--line);font:900 18px Archivo;font-style:normal;color:var(--line)}
+.bdg.got{color:var(--ink)}.bdg.got i{border:3px solid var(--graph);background:var(--pencil);color:var(--graph);transform:rotate(-8deg)}
+/* boss */
+.bossgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
+.boss{text-align:left;border:2px solid var(--line);background:var(--card);border-radius:16px;padding:14px;display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center}
+.boss.done{border-color:var(--blue)}.boss b{font:900 17px Archivo;display:block}.boss span{font-size:13.5px;color:var(--soft)}
+.arena{display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.hp{flex:1;min-width:180px}.hp .bar{height:16px;background:var(--grid);border-color:var(--graph)}.hp .bar i{background:var(--red)}
+.hearts{display:flex;gap:4px}
+.shake{animation:sh .4s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+/* test */
+.tbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.clock{font:900 28px Archivo;font-variant-numeric:tabular-nums;padding:4px 14px;border:3px solid var(--graph);border-radius:12px;background:var(--card)}
+.clock.low{color:var(--red);border-color:var(--red)}
+.qnav{display:flex;gap:5px;flex-wrap:wrap;margin:14px 0}
+.qnav button{width:36px;height:36px;border-radius:8px;border:2px solid var(--line);background:var(--card);font-size:13px;font-weight:700}
+.qnav .ans{background:var(--grid)}.qnav .cur{border-color:var(--graph)}.qnav .flag{box-shadow:inset 0 -4px 0 var(--pink)}
+.score{font:900 clamp(44px,8vw,72px)/1 Archivo}
+/* plan */
+.week{margin-bottom:22px}.week h3{margin-bottom:10px}
+.day{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);margin-bottom:8px}
+.day input{width:26px;height:26px;margin:2px 0 0;accent-color:var(--graph)}
+.day b{display:block}.day p{margin:3px 0 0;font-size:14.5px;color:var(--soft)}
+.day.done{opacity:.6}.day.done b{text-decoration:line-through}
+.day .go{margin-top:8px}
+/* toolkit */
+.kit{columns:2 340px;column-gap:20px}
+.kit .panel{break-inside:avoid;margin-bottom:20px}
+.kit ul{padding-left:20px;margin:8px 0}.kit li{margin:4px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700}
+.zone{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}
+.zone div{text-align:center;padding:8px 2px;border-radius:10px;background:var(--grid);font-size:12.5px}.zone b{display:block;font:900 24px Archivo}
+.warn{border-left:5px solid var(--pink);padding:10px 14px;background:var(--note);border-radius:8px;font-size:14.5px}
+pre,.scroll{overflow-x:auto}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+.confetti i{position:absolute;top:-20px;width:10px;height:16px;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--graph);color:var(--pencil);padding:12px 20px;border-radius:14px;font:700 16px Inter;z-index:60;box-shadow:0 8px 30px #0004;max-width:92vw;text-align:center}
+@media(prefers-reduced-motion:reduce){.confetti{display:none}.shake{animation:none}.bar i{transition:none}}
+@media(max-width:600px){#streak{display:none}.cols div{font-size:18px;padding:10px}.brand{font-size:19px}.xpbox{width:120px}}
+.psg{border:2px solid var(--line);border-radius:12px;background:var(--note);margin:0 0 14px}
+.psg summary{cursor:pointer;padding:10px 14px;font-weight:700;font-size:15px;min-height:44px;display:flex;align-items:center;gap:8px}
+.psg .pt{max-height:46vh;overflow:auto;padding:0 16px 12px;font-size:16.5px;line-height:1.65}
+.psg .pt p{margin:0 0 10px}.psg .pt b{color:var(--soft);font:700 12px Inter;margin-right:6px}
+@media(max-width:600px){.psg .pt{max-height:38vh;font-size:16px}}
+.mtag{margin-top:10px;font-size:14px}.mtag b{display:block;margin-bottom:6px;font-size:13.5px;color:var(--soft)}
+.mtag button{border:2px solid var(--line);background:transparent;border-radius:20px;padding:6px 11px;min-height:36px;font-size:13.5px;font-weight:600;margin:0 6px 6px 0}
+.mtag button.on{background:var(--graph);color:var(--pencil);border-color:var(--graph)}
+.cp{font:600 13.5px Inter;color:var(--soft)}.cp.ok{color:var(--blue)}.cp.late{color:var(--red)}
+</style>
+</head>
+<body>
+<noscript><div style="padding:16px;background:#d4271c;color:#fff;font:600 16px sans-serif">This preview can't run the app. Open it in a web browser (Safari or Chrome) instead.</div></noscript>
+<header>
+  <div class="top">
+    <div class="brand">Argy's Reading Quest<small>ISEE Middle Level · Reading Comprehension</small></div>
+    <div class="lvl"><div class="lvlnum" id="lvlNum">1</div><div class="xpbox"><b id="lvlName">Page Rookie</b><div class="bar"><i id="xpBar" style="width:0"></i></div></div></div>
+    <div class="streak" id="count">Test day Dec 5</div><div class="streak" id="streak">Day streak 0</div>
+  </div>
+  <nav id="nav">
+    <a href="#home">Home</a><a href="#practice">Practice</a><a href="#boss">Boss battles</a><a href="#lightning">Passage drill</a><a href="#test">Test sim</a><a href="#plan">Study plan</a><a href="#toolkit">Toolkit</a><a href="#progress">Progress</a>
+  </nav>
+</header>
+<main>
+
+<section class="view" id="v-home">
+  <div class="hero">
+    <div class="mission">
+      <svg viewBox="0 0 200 200" aria-hidden="true"><path d="M100 70c-22-14-52-16-78-10v100c26-6 56-4 78 10z" fill="#ffab91"/><path d="M100 70c22-14 52-16 78-10v100c-26-6-56-4-78 10z" fill="#ffd2c2"/><g stroke="#3b1208" stroke-width="3" stroke-linecap="round"><line x1="36" y1="84" x2="86" y2="90"/><line x1="36" y1="100" x2="86" y2="106"/><line x1="36" y1="116" x2="80" y2="121"/><line x1="114" y1="90" x2="164" y2="84"/><line x1="114" y1="106" x2="164" y2="100"/></g><path d="M140 58h16v52l-8-7-8 7z" fill="#2a9d8f"/></svg>
+      <p style="margin:0;font-weight:700;color:var(--pencil)">Next mission</p>
+      <h2 id="mTitle" style="margin:6px 0 8px">Sat Nov 28: Passage routine + main idea</h2>
+      <p id="mText" style="max-width:40ch">Learn the passage routine, then try one app passage.</p>
+      <div class="row" style="position:relative"><button class="btn" id="mGo">Start mission</button><a class="btn ghost" style="color:#fff;border-color:#fff6;text-decoration:none;display:inline-flex;align-items:center" href="#plan">See full plan</a></div>
+    </div>
+    <div class="panel">
+      <h3>Topic mastery</h3><p class="note" style="margin:4px 0 12px">Percent correct across everything Argy has tried. Aim for 85%+ everywhere.</p>
+      <div class="mast" id="mastery"></div>
+    </div>
+  </div>
+  <div class="tiles" style="margin-bottom:22px">
+    <button class="tile" data-go="practice"><b>Practice</b><span>Pick a topic and a difficulty. Coach is on call for every problem.</span></button>
+    <button class="tile" data-go="boss"><b>Boss battles</b><span>Six topic bosses. Five hits to win, three hearts to lose.</span></button>
+    <button class="tile" data-go="lightning"><b>Passage drill</b><span>One passage, six questions, six minutes. Beat your record.</span></button>
+    <button class="tile" data-go="test"><b>Test simulation</b><span>Six passages, 36 questions, 35 minutes, just like the real ISEE section.</span></button>
+  </div>
+  <div class="panel"><h3>Badges</h3><p class="note" style="margin:4px 0 14px">Earned badges get stamped.</p><div class="badges" id="badges"></div></div>
+</section>
+
+<section class="view" id="v-practice">
+  <h2>Practice</h2>
+  <p class="lead">Answer first, then read why. Stuck? Tap a hint or ask Coach. Hints cost half the XP, so try first. Three in a row starts a combo.</p>
+  <div class="row" style="margin-bottom:16px">
+    <label class="f">Topic<select id="pTopic"></select></label>
+    <label class="f">Difficulty<select id="pLevel"><option value="all">Everything</option><option value="1">Warm-up</option><option value="2">Test-level</option><option value="3">Challenge only</option><option value="23">Test-level + Challenge</option><option value="miss">My missed problems</option></select></label>
+    <div class="f" style="align-self:end"><span class="tag" id="combo">Combo 0</span></div>
+  </div>
+  <div class="grid2">
+    <div class="panel" id="pCard"></div>
+    <aside class="panel coach" id="coachBox"></aside>
+  </div>
+</section>
+
+<section class="view" id="v-boss">
+  <div id="bossPick">
+    <h2>Boss battles</h2>
+    <p class="lead">Each boss guards a topic with its hardest problems. Land 5 correct answers before you lose 3 hearts. Defeat all six to clear the dungeon.</p>
+    <div class="bossgrid" id="bossGrid"></div>
+  </div>
+  <div id="bossFight" hidden>
+    <div class="arena">
+      <div><h2 id="bName">Boss</h2><div class="hearts" id="hearts"></div></div>
+      <div class="hp"><b style="font-size:13px">Boss health</b><div class="bar"><i id="bHp" style="width:100%"></i></div></div>
+      <button class="btn ghost" id="bQuit">Retreat</button>
+    </div>
+    <div class="grid2"><div class="panel" id="bCard"></div><aside class="panel coach" id="coachBox2"></aside></div>
+  </div>
+</section>
+
+<section class="view" id="v-lightning">
+  <h2>6-minute passage drill</h2>
+  <p class="lead">Three minutes, mixed topics, no explanations until the end. Six minutes, one passage, six questions: the booklet's timed-drill format. Map the passage, then prove each answer.</p>
+  <div class="panel" id="lBox"></div>
+</section>
+
+<section class="view" id="v-test">
+  <h2>Test simulation</h2>
+  <p class="lead">Real conditions: passages with six questions each, four choices, no penalty for guessing. About 5½ minutes per passage. Map, answer, prove from the passage, move on.</p>
+  <div class="panel" id="tBox"></div>
+</section>
+
+<section class="view" id="v-plan">
+  <h2>Reading sprint to December 5</h2>
+  <p class="lead">Seven short sessions (15–35 minutes) that fit around the other plans. Page numbers point to the ISEE Module 4 booklet (pages 29–36). The full section is on Tuesday so it doesn't stack on a Quant or Math test day.</p>
+  <div class="warn" style="margin-bottom:20px"><b>Core reading rule:</b> a correct answer must be supported by the passage. An answer that sounds sensible but adds a new claim is not safer than one you can prove.</div>
+  <div id="planBox"></div>
+</section>
+
+<section class="view" id="v-progress">
+  <h2>Progress log</h2>
+  <p class="lead">Every reading answer Argy gives is saved automatically on this device after every answer, and picks up where he left off next time. Make a backup file now and then so progress can't be lost.</p>
+  <div id="progBox"></div>
+</section>
+
+<section class="view" id="v-toolkit">
+  <h2>The toolkit</h2>
+  <p class="lead">Reading rewards a repeatable routine and proof from the passage. Read this before each session until it's automatic.</p>
+  <div class="kit">
+    <div class="panel"><h3>Repeatable passage routine</h3><ul>
+      <li><b>Preview lightly:</b> glance at line or paragraph references, not every answer choice.</li>
+      <li><b>Read for structure:</b> What is it mainly about? How is it organized? Why was it written?</li>
+      <li><b>Map each paragraph</b> in a few words: problem, example, result, change.</li>
+      <li><b>Answer evidence questions</b> by returning to the passage.</li>
+      <li><b>Return to hard ones</b> after the easier questions in the set.</li></ul></div>
+    <div class="panel"><h3>Six question types</h3><table>
+      <tr><td><b>Main idea / purpose</b></td><td>Covers the whole passage, not one detail. Explain, describe, compare, argue, narrate?</td></tr>
+      <tr><td><b>Supporting detail</b></td><td>Stated directly; the answer may paraphrase. Go back and match meaning.</td></tr>
+      <tr><td><b>Inference</b></td><td>One small step from clues. Could you point to the evidence?</td></tr>
+      <tr><td><b>Vocabulary in context</b></td><td>Substitute each choice; keep the one that preserves meaning and tone.</td></tr>
+      <tr><td><b>Organization</b></td><td>Name the paragraph's job with a verb. Transitions are road signs.</td></tr>
+      <tr><td><b>Tone / figurative</b></td><td>Tone = attitude from word choice. Simile, metaphor, personification, imagery: what do they help you see?</td></tr></table></div>
+    <div class="panel"><h3>Wrong-answer patterns</h3><ul>
+      <li>True but too narrow (one detail posing as the main idea).</li>
+      <li>Too broad or exaggerated (always, never, all).</li>
+      <li>Reversed relationship (effect posing as cause).</li>
+      <li>Mixed details from two places.</li>
+      <li>Sounds reasonable but isn't in the passage.</li>
+      <li>Watch question words: EXCEPT, primarily, most nearly.</li></ul></div>
+    <div class="panel"><h3>Inference vs guess</h3><table>
+      <tr><th>Inference</th><th>Guess</th></tr>
+      <tr><td>Built from specific clues</td><td>Built from imagination or outside knowledge</td></tr>
+      <tr><td>You can point to evidence</td><td>You can't defend it from the passage</td></tr>
+      <tr><td>Adds one small logical step</td><td>Adds new events, motives or claims</td></tr>
+      <tr><td>Fits the whole passage</td><td>Fits one detail, conflicts with another</td></tr></table></div>
+    <div class="panel"><h3>Passage types</h3><ul>
+      <li><b>Literary:</b> character, conflict, setting, mood, change. What does the character want? What do actions reveal?</li>
+      <li><b>Science:</b> process steps, cause and effect, evidence.</li>
+      <li><b>History:</b> chronology, cause and effect, perspective, significance.</li>
+      <li><b>Biography:</b> what choices reveal, why an achievement mattered.</li>
+      <li><b>Persuasive:</b> the claim, its support, how objections are handled.</li></ul></div>
+    <div class="panel"><h3>Pacing</h3><ul>
+      <li>36 questions in 35 minutes ≈ 5½ minutes per passage set.</li>
+      <li>Treat each passage as a fresh start; reset before the next.</li>
+      <li>Don't get trapped on one question; mark it and keep the set moving.</li>
+      <li>Never leave a bubble blank.</li></ul></div>
+  
+    <div class="panel gs"><h3>Test-day map</h3><table>
+      <tr><th>Order</th><th>Section</th><th>Questions</th><th>Time</th></tr>
+      <tr><td>1</td><td>Verbal Reasoning</td><td>40</td><td>20 min</td></tr>
+      <tr><td>2</td><td>Quantitative Reasoning</td><td>37</td><td>35 min</td></tr>
+      <tr><td></td><td>Break</td><td></td><td>5–10 min</td></tr>
+      <tr><td>3</td><td>Reading Comprehension</td><td>36</td><td>35 min</td></tr>
+      <tr><td>4</td><td>Mathematics Achievement</td><td>47</td><td>40 min</td></tr>
+      <tr><td></td><td>Break</td><td></td><td>5–10 min</td></tr>
+      <tr><td>5</td><td>Essay (not scored, sent to schools)</td><td>1 prompt</td><td>30 min</td></tr></table>
+      <p style="margin:8px 0 0">Four answer choices on every multiple-choice question, no calculator, no penalty for wrong answers. A few questions are unscored tryouts, and you can't tell which, so treat every question as real.</p></div>
+    <div class="panel gs"><h3>Pacing checkpoints: Reading Comprehension</h3><ul><li>Question 12 by about 12:00 used</li><li>Question 24 by about 24:00 used</li></ul>
+      <p style="margin:6px 0 0">Six passages in 35 minutes: about 5½ minutes per passage, finishing two passages near 12 minutes and four near 24. A checkpoint is a quick look at the clock, not a reason to panic. The test simulation shows your next checkpoint under the timer.</p></div>
+    <div class="panel gs"><h3>Move-on rule</h3><ul>
+      <li>Read carefully, try <b>one</b> reasonable method. Still no closer? Pick your best choice and move on.</li>
+      <li>Skipping is a pacing choice, never a plan to leave a bubble blank.</li>
+      <li>Return to a question only with a <b>new action</b>: reread a line, test a choice, check a sign, compare the last two.</li>
+      <li>Change an answer only for a real reason (evidence, a calculation error, a misread word), never because it “looks too easy.”</li></ul></div>
+    <div class="panel gs"><h3>Elimination habit</h3><p style="margin:6px 0">Don't just ask “Which answer looks right?” Also ask: <b>“What exact flaw makes each other answer wrong?”</b></p><ul>
+      <li>Verbal: opposites, related-but-different words, wrong tone or strength.</li>
+      <li>Reading: true but doesn't answer the question, exaggerated, reversed, not in the passage.</li>
+      <li>Math: wrong operation, a missed step, a sign error, a middle-step answer.</li></ul></div>
+    <div class="panel gs"><h3>Five mistake types</h3><table>
+      <tr><td><b>Content gap</b></td><td>Didn't know the word, rule or skill → study it, practice untimed.</td></tr>
+      <tr><td><b>Wrong method</b></td><td>Knew enough but used a slow or wrong approach → learn the strategy, redo similar ones.</td></tr>
+      <tr><td><b>Timing</b></td><td>Rushed, ran out, or got stuck too long → use checkpoints and the move-on rule.</td></tr>
+      <tr><td><b>Careless</b></td><td>Misread, copied wrong, answered a different question → name the habit, add one check step.</td></tr>
+      <tr><td><b>Changed answer</b></td><td>Switched a right answer without evidence → change only with proof.</td></tr></table>
+      <p style="margin:8px 0 0">After a miss, tap why on the feedback card. The Progress tab keeps the mistake log.</p></div>
+    <div class="panel gs"><h3>Reset routine</h3><ul>
+      <li>1. Feet flat, sit steady.</li><li>2. Breathe in gently; breathe out a little longer.</li>
+      <li>3. Say one useful thought: “One question at a time” or “I can eliminate first.”</li>
+      <li>4. Do the next small action: read the last sentence, underline the unit, cross out one wrong choice.</li></ul>
+      <p style="margin:6px 0 0">A hard question is normal. It's designed to feel hard, and it doesn't mean the section is going badly.</p></div>
+    <div class="panel gs"><h3>How scores work</h3><ul>
+      <li>Each scored section gets a scaled score from 760 to 940, a percentile and a stanine (1–9).</li>
+      <li><b>A percentile is not percent correct.</b> 70th percentile means doing as well as or better than about 70% of applicants in the same grade.</li>
+      <li>Practice estimate: 760 + 180 × (correct ÷ questions). It's rough, not official; the real conversion differs by test form.</li>
+      <li>Stanines: 5 = middle, 7 = strong (77th–88th percentile), 8 = very strong, 9 = top. Applicants are a selective group, so a 5 is not “average overall.”</li></ul></div>
+    <div class="panel gs"><h3>Answer entry</h3><ul>
+      <li><b>Paper:</b> say the question number before bubbling; dark, complete marks; after a skip, check that the booklet and answer-sheet numbers still match.</li>
+      <li><b>Online:</b> check that your choice is visibly recorded; label scratch work by question number; flag only questions you'll really revisit.</li>
+      <li>Before time ends: every question has an answer.</li></ul></div>
+    <div class="panel gs"><h3>Final week &amp; test day</h3><ul>
+      <li>Final week is for review, not new topics. Keep sleep and meals steady.</li>
+      <li>No full practice test the night before; finish with a short confidence review.</li>
+      <li>Bring: Verification Letter with ISEE ID, student ID, and for paper tests four sharpened #2 pencils, erasers and two black or blue pens. Snack and drink for breaks. No calculators or smart devices.</li>
+      <li>Follow the official instructions for your test format and location.</li></ul></div>
+  </div>
+</section>
+
+</main>
+<script id="bank">// Original passages and questions modeled on ISEE Middle Level Reading Comprehension (Module 4) skills.
+const PS={
+honey:{title:"The Dance That Gives Directions",genre:"Science",p:[
+"A honeybee that finds a rich patch of flowers faces a problem: how can it tell thousands of sisters back at the hive where the food is? The bee cannot draw a map, and the hive is dark. Instead, it dances.",
+"On the vertical surface of the honeycomb, the returning forager performs what scientists call the waggle dance. It runs forward in a straight line while shaking its body from side to side, then circles back and repeats the run. The direction of the straight run tells the other bees which way to fly. A run straight up the comb means “fly toward the sun”; a run angled to the left of straight up means “fly that many degrees to the left of the sun.”",
+"The length of the waggle run carries a second message: distance. A short run signals flowers close to the hive, while a long run signals a longer trip. Bees crowding around the dancer pick up these signals by touch and by the vibrations of the dance.",
+"The system is not perfect. Bees that follow a dance sometimes search the wrong area at first, and the sun's position changes during the day. Still, researchers have found that colonies using the dance gather food more efficiently, especially when flowers are scattered and hard to find. A tiny insect, it turns out, can share surprisingly precise information without saying a word."]},
+pony:{title:"Ten Days to California",genre:"History",p:[
+"In 1860, a letter mailed in the eastern United States could take weeks to reach California. Gold had drawn thousands of people west, and they were eager for news. A private company decided to try something bold: a relay of riders who would carry mail across nearly two thousand miles in about ten days.",
+"The service, known as the Pony Express, began in April 1860 in St. Joseph, Missouri. Riders traveled light, carrying mail in a leather cover that fit over the saddle. Every ten to fifteen miles, a rider reached a station where a fresh horse waited, and after roughly seventy-five miles a new rider took over. The route crossed open plains, deserts and mountain passes, in summer heat and winter snow.",
+"The Pony Express became famous almost at once, but it was expensive to run and never earned a profit. Its fate was sealed in October 1861, when a telegraph line was completed across the country. Messages that had taken days on horseback could now travel in minutes. Within days, the Pony Express stopped operating.",
+"Although it lasted only about eighteen months, the Pony Express showed how strongly Americans wanted faster communication between distant regions. It also served as a bridge between two eras, linking a country that depended on horses with one that would soon depend on wires."]},
+lights:{title:"The Night the Lights Went Out",genre:"Literary",p:[
+"The power failed at 7:42, right in the middle of Dev's math homework. One second the kitchen hummed with the refrigerator and the television in the next room; the next, everything was silent and black. Dev groaned. Without the internet, he couldn't check the answer key, and the problems were due tomorrow.",
+"His grandmother didn't seem worried. She found two candles in a drawer, set them on the table, and lowered herself into the chair across from him. “When I was your age,” she said, “we did our sums by lamplight every night.” Dev rolled his eyes, but he slid the worksheet toward the candle.",
+"The first problem took forever. Without the answer key, he had to check each step himself, tracing the numbers with his pencil. His grandmother watched silently, then tapped one line. “Read that again,” she said. Dev looked, frowned, and found the mistake: he had added instead of subtracting. Fixing it felt strangely satisfying, like finding a lost key.",
+"By the time the lights flickered back on, the refrigerator rumbling to life, Dev had finished every problem. His grandmother blew out the candles. “Well?” she asked. Dev shrugged, trying to look unimpressed, but he left the candles on the table where he could see them."]},
+heat:{title:"Why Cities Run Hot",genre:"Science",p:[
+"On a summer afternoon, a downtown street can be several degrees warmer than a park only a few miles away. Scientists call this effect an urban heat island. It happens because cities replace soil and plants with materials that behave very differently in sunlight.",
+"Dark asphalt and roofs absorb a large share of the sun's energy and release it slowly, even after sunset. Plants, by contrast, cool the air around them: they release water vapor through their leaves, and that process carries heat away. Cities also produce their own heat from cars, air conditioners and machines. Tall buildings can trap warm air between them, slowing the breezes that might carry it away.",
+"The extra heat is more than an inconvenience. It can raise energy use as people run air conditioners longer, and it can be dangerous during heat waves, especially for older people and those without cooling at home.",
+"Some cities are fighting back with simple changes. Light-colored “cool roofs” reflect more sunlight than dark ones. Planting trees along streets adds shade and moisture. Even small parks can lower temperatures in the blocks around them. None of these steps will make a city as cool as the countryside, but together they can make summer streets noticeably more bearable."]},
+mitchell:{title:"A Comet on the Rooftop",genre:"Biography",p:[
+"On an October night in 1847, Maria Mitchell climbed to the roof of her family's home on Nantucket Island, as she had done countless times before. Through her telescope she spotted a faint, fuzzy object that had not been there on earlier nights. She recorded its position carefully. It was a comet that no one had reported before.",
+"Mitchell's discovery was not luck alone. Her father, an amateur astronomer, had taught her to observe the sky patiently and to keep precise records. As a girl she helped him check the instruments that Nantucket's whaling captains used to navigate by the stars. Those years of careful practice prepared her to notice something new.",
+"The discovery brought her international attention. She received a gold medal from the King of Denmark, and she became the first woman elected to the American Academy of Arts and Sciences. Later she became a professor of astronomy at Vassar College, where she encouraged her students to trust their own observations rather than simply memorize facts from books.",
+"Mitchell believed that science should be open to anyone willing to look closely and think carefully. Her students remembered her not only for her famous comet but for the long nights she spent with them on the observatory roof, teaching them to see."]},
+start:{title:"Should School Start Later?",genre:"Persuasive",p:[
+"Every weekday morning, millions of teenagers drag themselves out of bed before sunrise to catch an early bus. Many arrive at school yawning, and some fall asleep in first period. A growing number of doctors and educators argue that the problem is not laziness but biology, and that schools should start later.",
+"Research shows that during the teenage years, the body's internal clock shifts. Teens naturally begin to feel sleepy later at night than younger children do, which makes early bedtimes difficult. Yet most teens still need eight to ten hours of sleep. When school starts at 7:30, many simply cannot get enough rest. For this reason, the American Academy of Pediatrics has recommended that middle and high schools begin no earlier than 8:30 a.m.",
+"Supporters point to districts that have moved their start times later. Students there reported sleeping more, and some schools saw better attendance and fewer students falling asleep in class.",
+"Later start times are not without challenges. Changing bus schedules can be costly, after-school sports and jobs may end later, and families must adjust their routines. These concerns are real, but they can be solved with planning. The evidence suggests that letting students sleep a little longer is one of the simplest ways to help them learn."]},
+workshop:{title:"The Birdhouse",genre:"Literary",p:[
+"Grandpa's workshop smelled of sawdust and old coffee. Lena had always been a little afraid of it, with its sharp tools hanging in neat rows and the whining saw that made her cover her ears. But this Saturday he had asked her to help build a birdhouse, and she couldn't think of a polite way to say no.",
+"He handed her a pencil and a ruler first, not a hammer. “Measure twice,” he said, “cut once.” Lena measured the roof panel and frowned. Her first line was crooked. She erased it and measured again, slower this time, while Grandpa sanded a board and hummed.",
+"When they finally assembled the pieces, one side didn't quite fit. Lena's face went hot. She waited for Grandpa to sigh or to fix it himself, but he only handed her the sandpaper. “Wood forgives,” he said. “Try again.” She sanded the edge until it slid into place with a satisfying click.",
+"They hung the birdhouse on the maple tree by the window. The next morning, Lena was up before anyone else, standing at the glass with her breakfast forgotten, watching a pair of sparrows inspect the tiny round door."]},
+things:{title:"A Library of Things",genre:"Contemporary life",p:[
+"Most people know they can borrow books from the library. Fewer know that a growing number of libraries also lend sewing machines, telescopes, cake pans and even power drills. These collections are often called “libraries of things.”",
+"The idea grew from a simple observation: many household items are used only a few times a year. A family might buy a ladder for one project and then store it in the garage for months. Lending such items allows many people to share a single object, saving money and space. It also reduces waste, since fewer rarely used products need to be manufactured and eventually thrown away.",
+"Running a library of things brings challenges that book collections do not. Tools must be checked for safety, cleaned between users and repaired when they break. Some libraries ask borrowers to watch a short training video before taking home equipment such as a pressure washer. Staff must also decide which items are worth the shelf space.",
+"Supporters say the benefits go beyond convenience. A student can try a telescope before asking for one as a gift; a family can bake a birthday cake in a shaped pan they will never need again. In this way, the modern library continues its oldest mission: giving people access to things they could not easily get on their own."]}
+};
+const P=[];
+function q(id,ps,t,l,qt,c,a,h1,h2,x,tr){P.push({id,ps,t,l,f:"mc",q:qt,c,a,h:[h1,h2],x,tr})}
+const MAP="Use your paragraph map: which paragraph is about this?";
+// Honeybee
+q("HB1","honey","mi",2,"Which choice best states the main idea of the passage?",["Honeybees use a dance to tell other bees the direction and distance of food.","Honeybees prefer flowers that are close to the hive.","The sun is the most important tool for all insects.","Scientists cannot explain how bees find food."],0,"The main idea covers the whole passage, not one paragraph.","Paragraphs 2 and 3 explain direction and distance; the last paragraph sums up.","The passage explains how the waggle dance communicates direction and distance.","{B} is a detail-sized idea that the passage never claims.");
+q("HB2","honey","sd",1,"According to the passage, what does the length of the waggle run communicate?",["distance to the food","the type of flower","the number of bees needed","the time of day"],0,MAP,"Look at paragraph 3.","Paragraph 3 says the length of the run signals distance.","Direction comes from the angle of the run, not its length.");
+q("HB3","honey","sd",2,"A bee's run angled to the left of straight up tells other bees to fly",["to the left of the sun","directly away from the sun","straight down from the hive","toward the darkest part of the sky"],0,"Find the sentence about angled runs.","Paragraph 2 explains straight up and angled runs.","Paragraph 2 says an angle to the left means fly that many degrees left of the sun.","");
+q("HB4","honey","inf",3,"Based on the passage, why might bees following a dance search the wrong area at first?",["The sun moves, so a direction based on its position can drift.","The dancing bee is trying to trick them.","Bees cannot feel vibrations in the dark.","Flowers always grow in the same place."],0,"Paragraph 4 names a limitation. Combine it with how direction is measured.","Direction is measured relative to the sun, and the sun's position changes.","Since directions are given relative to the sun and the sun moves, followers can be slightly off.","{B} adds a motive the passage never suggests.");
+q("HB5","honey","vc",2,"As used in the final sentence, <i>precise</i> most nearly means",["exact","polite","delicate","brief"],0,"Substitute each choice into the sentence.","The sentence praises how detailed the information is.","Precise means exact; the dance carries exact direction and distance.","");
+q("HB6","honey","org",3,"What is the main purpose of the final paragraph?",["to admit a limitation of the dance and then emphasize its overall value","to introduce a new insect for comparison","to explain how flowers produce nectar","to argue that bees should be studied less"],0,"Look at its two parts: “not perfect” … “Still …”","The paragraph balances a weakness with a conclusion.","It acknowledges imperfections, then concludes that the dance still makes colonies efficient.","");
+// Pony Express
+q("PE1","pony","mi",2,"The passage is mainly about",["the rise, quick end and importance of the Pony Express","the history of gold mining in California","how the telegraph was invented","the daily life of horses in the 1800s"],0,"Which choice covers beginning, middle and end?","The passage goes from start (1860) to end (1861) to significance.","It traces the Pony Express from its start to its end and explains why it mattered.","{B} is only background in paragraph 1.");
+q("PE2","pony","sd",1,"According to the passage, what happened every ten to fifteen miles along the route?",["The rider changed to a fresh horse.","A new rider took over.","The mail was sorted.","The rider stopped to sleep."],0,MAP,"Paragraph 2 gives two different distances.","Every 10–15 miles there was a station with a fresh horse.","New riders took over after about 75 miles, not every 10–15.");
+q("PE3","pony","sd",2,"What event caused the Pony Express to stop operating?",["the completion of a telegraph line across the country","a gold shortage in California","a harsh winter in the mountains","the loss of mail on the route"],0,"Find the cause in paragraph 3.","“Its fate was sealed …”","The cross-country telegraph line made horseback mail unnecessary.","");
+q("PE4","pony","inf",3,"Which inference is best supported by the passage?",["Speed mattered more to customers than low cost.","Most riders were from California.","The company planned for the service to last only eighteen months.","Letters sent by Pony Express were often lost."],0,"The service was expensive yet famous and popular.","People paid for fast mail even though it was costly.","Because it was costly but in demand, customers valued speed over price.","{C} contradicts the bold, hopeful tone of the launch; the end came from the telegraph.");
+q("PE5","pony","vc",2,"As used in paragraph 3, <i>sealed</i> most nearly means",["decided","glued shut","stamped","hidden"],0,"“Its fate was sealed” is an expression.","What happened to the Pony Express once the telegraph finished?","Sealed here means decided or made certain.","Glued shut is the literal meaning, which doesn't fit.");
+q("PE6","pony","tone",2,"The author's attitude toward the Pony Express is best described as",["respectful and informative","angry and critical","silly and joking","uncertain and confused"],0,"Look at words like bold, famous, bridge between two eras.","The author admits it lost money but stresses its importance.","The author informs while showing respect for its significance.","");
+// Lights
+q("LO1","lights","mi",2,"Which choice best describes what happens to Dev in the passage?",["He discovers he can check his own work and finds satisfaction in it.","He decides to stop doing homework.","He teaches his grandmother how to use the internet.","He becomes afraid of the dark."],0,"Track how Dev feels at the start and the end.","Start: groaning. End: keeping the candles where he can see them.","Without the answer key, Dev learns to check his own work and enjoys it.","");
+q("LO2","lights","sd",1,"Why can't Dev check his answers when the power fails?",["The internet is down, so he can't reach the answer key.","His grandmother hides the answer key.","His pencil breaks.","The worksheet gets wet."],0,MAP,"Paragraph 1.","Paragraph 1: without the internet he can't check the answer key.","");
+q("LO3","lights","inf",2,"Why does the grandmother tap one line and say “Read that again”?",["She has noticed a mistake but wants Dev to find it himself.","She can't see the numbers in the candlelight.","She wants Dev to stop working.","She thinks the problem is too easy."],0,"What happens right after she taps the line?","Dev looks again and finds his own mistake.","She guides him to the error without giving the answer.","");
+q("LO4","lights","vc",2,"As used in paragraph 3, <i>tracing</i> most nearly means",["following carefully","copying a drawing","searching for a person","erasing"],0,"He is checking each step with his pencil.","Substitute each choice.","Tracing the numbers means following them carefully step by step.","Copying a drawing is another meaning that doesn't fit.");
+q("LO5","lights","tone",3,"The simile “like finding a lost key” suggests that fixing the mistake felt",["rewarding and relieving","frightening","boring","embarrassing"],0,"How do you feel when you find something you lost?","The sentence also says it felt “strangely satisfying.”","Finding a lost key brings relief and satisfaction.","");
+q("LO6","lights","inf",3,"What does Dev's choice to leave the candles on the table suggest?",["He values the experience more than he is willing to admit.","He expects the power to fail again immediately.","He wants to annoy his grandmother.","He forgot the candles were there."],0,"He shrugs “trying to look unimpressed.”","Actions can reveal feelings a character hides.","Keeping the candles in view shows the evening mattered to him, even though he pretends otherwise.","");
+// Heat
+q("UH1","heat","mi",2,"Which title would best fit the passage?",["Hot Streets: Causes and Cures of Urban Heat Islands","How Air Conditioners Work","The History of Asphalt","Why the Countryside Is Boring"],0,"The title should cover causes, effects and solutions.","Paragraphs: cause, cause, danger, solutions.","The passage explains why cities get hotter and how they can cool down.","");
+q("UH2","heat","sd",1,"According to the passage, how do plants cool the air?",["They release water vapor through their leaves.","They reflect sunlight with their bark.","They block wind from buildings.","They absorb heat at night."],0,MAP,"Paragraph 2.","Paragraph 2: plants release water vapor, carrying heat away.","");
+q("UH3","heat","org",2,"What is the role of the third paragraph?",["It explains why the extra heat is a problem.","It describes solutions to urban heat.","It defines the term urban heat island.","It compares two different cities."],0,"Describe the paragraph with a verb.","It begins “The extra heat is more than an inconvenience.”","Paragraph 3 explains the effects: energy use and danger in heat waves.","Solutions come in paragraph 4.");
+q("UH4","heat","inf",3,"Based on the passage, which neighborhood would most likely be coolest on a summer afternoon?",["one with tree-lined streets and light-colored roofs","one with dark roofs and wide asphalt parking lots","one with tall buildings close together","one with many cars and air conditioners"],0,"Use the causes and solutions together.","Trees and cool roofs both reduce heat.","Trees add shade and moisture and light roofs reflect sunlight, so this area stays coolest.","");
+q("UH5","heat","vc",2,"As used in the last paragraph, <i>bearable</i> most nearly means",["able to be put up with","able to carry weight","full of bears","impossible"],0,"What kind of street do the changes create?","-able means able to be.","Bearable means tolerable.","Able to carry weight is another meaning of bear that doesn't fit.");
+q("UH6","heat","tone",3,"The author's tone in the final paragraph is best described as",["hopeful but realistic","angry and hopeless","joking","completely certain"],0,"“None of these steps will make a city as cool … but together …”","The author admits limits but sees improvement.","The author is hopeful about solutions while admitting their limits.","{D} ignores the admission of limits.");
+// Mitchell
+q("MM1","mitchell","mi",2,"The main purpose of the passage is to",["show how Maria Mitchell's careful habits led to her discovery and her influence as a teacher","explain how comets form","describe the whaling industry on Nantucket","argue that telescopes should be cheaper"],0,"The answer must cover the discovery AND the later years.","Paragraphs cover discovery, preparation, recognition and teaching.","It presents Mitchell's discovery, the habits behind it and her legacy as a teacher.","");
+q("MM2","mitchell","sd",1,"According to the passage, who taught Mitchell to observe the sky?",["her father","a professor at Vassar","the King of Denmark","whaling captains"],0,MAP,"Paragraph 2.","Paragraph 2 says her father taught her.","She checked the captains' instruments; they didn't teach her.");
+q("MM3","mitchell","org",3,"Why does the author include the second paragraph?",["to show that the discovery grew out of years of practice","to change the topic to whaling","to criticize her father","to describe the comet's appearance"],0,"It begins “Mitchell's discovery was not luck alone.”","What does the paragraph explain about the discovery?","It explains the preparation that made the discovery possible.","");
+q("MM4","mitchell","inf",3,"What can be inferred about Mitchell's teaching?",["She wanted students to learn by observing for themselves.","She disliked books and never used them.","She taught only during the daytime.","She cared mainly about her own fame."],0,"“Trust their own observations rather than simply memorize.”","Also: long nights on the observatory roof.","She encouraged hands-on observation.","{B} exaggerates; she just didn't want memorizing alone.");
+q("MM5","mitchell","vc",2,"As used in paragraph 1, <i>faint</i> most nearly means",["dim","dizzy","tired","loud"],0,"She saw a faint, fuzzy object through a telescope.","Substitute each choice.","Faint here means dim or hard to see.","Dizzy is another meaning of faint that doesn't fit.");
+q("MM6","mitchell","tone",2,"The author's attitude toward Maria Mitchell is best described as",["admiring","critical","indifferent","amused"],0,"Notice the word choices about her habits and teaching.","Patient, careful, encouraged, remembered.","The author presents her achievements and character with admiration.","");
+// School start
+q("SS1","start","mi",2,"Which choice best states the author's main claim?",["Schools should start later because teens need more sleep.","Teenagers are lazy in the morning.","Bus schedules are too expensive to change.","After-school sports should be cancelled."],0,"Persuasive passages have a claim. Find it in the first and last paragraphs.","“Schools should start later”; “one of the simplest ways to help them learn.”","The author argues that later start times would help students by letting them sleep more.","{B} is the view the author rejects.");
+q("SS2","start","sd",1,"According to the passage, what did the American Academy of Pediatrics recommend?",["Middle and high schools should begin no earlier than 8:30 a.m.","Teens should sleep exactly eight hours.","Schools should start at 7:30 a.m.","Students should not play after-school sports."],0,MAP,"Paragraph 2.","The last sentence of paragraph 2 states the recommendation.","");
+q("SS3","start","org",2,"How does the author address opposing views?",["by acknowledging real challenges and arguing they can be solved","by ignoring them completely","by saying the opponents are dishonest","by agreeing that schools should start earlier"],0,"Look at paragraph 4.","“These concerns are real, but …”","The author admits the challenges, then responds that planning can solve them.","");
+q("SS4","start","inf",3,"Based on the passage, why might a teen who goes to bed at 9:00 p.m. still have trouble falling asleep?",["The teenage body clock shifts, making sleepiness come later at night.","Teens drink too much coffee.","Bedrooms are too bright.","Homework always keeps teens awake."],0,"Use the biology explanation in paragraph 2.","The body's internal clock shifts later in the teen years.","The passage says teens naturally feel sleepy later, so early bedtimes are difficult.","{B} and {C} bring in outside ideas the passage never mentions.");
+q("SS5","start","vc",2,"As used in paragraph 1, <i>drag</i> most nearly means",["force themselves with effort","pull a heavy object","race quickly","decorate"],0,"How do sleepy teens get out of bed?","The word shows effort and reluctance.","Drag themselves out of bed means get up with great effort.","Pull a heavy object is the literal meaning.");
+q("SS6","start","tone",2,"The tone of the passage is best described as",["persuasive and reasonable","angry and insulting","neutral, with no opinion","humorous"],0,"Does the author take a side? How politely?","The author argues a position but admits the challenges fairly.","It argues for later starts while fairly considering objections.","{C} ignores the clear claim.");
+// Workshop
+q("BW1","workshop","mi",2,"Which choice best describes the passage?",["A girl overcomes her nervousness and finds joy in building something with her grandfather.","A grandfather teaches his granddaughter to use a saw.","Two sparrows build a nest in a maple tree.","A girl refuses to help in the workshop."],0,"Compare Lena at the start and at the end.","Start: afraid, can't say no. End: up early, watching the birdhouse.","Lena moves from reluctant and nervous to proud and excited.","");
+q("BW2","workshop","sd",1,"What does Grandpa hand Lena first?",["a pencil and a ruler","a hammer","sandpaper","a saw"],0,MAP,"Paragraph 2, first sentence.","He hands her a pencil and ruler first, not a hammer.","Sandpaper comes later, in paragraph 3.");
+q("BW3","workshop","inf",2,"Why does Lena's face go hot in paragraph 3?",["She is embarrassed that a piece doesn't fit.","The workshop is too warm.","She is angry at Grandpa.","She has a fever."],0,"What has just happened?","One side didn't quite fit, and she waits for him to sigh.","She feels embarrassed about her mistake.","");
+q("BW4","workshop","tone",3,"When Grandpa says “Wood forgives,” he most likely means",["mistakes can be fixed, so she shouldn't worry","wood is alive and has feelings","she should apologize to the wood","the birdhouse is ruined"],0,"What does he do right after saying it?","He hands her sandpaper and says “Try again.”","He reassures her that errors in woodwork can be corrected.","{B} takes figurative language literally.");
+q("BW5","workshop","vc",2,"As used in paragraph 4, <i>inspect</i> most nearly means",["examine","build","repair","avoid"],0,"spect = look.","The sparrows are checking out the new house.","Inspect means look at closely or examine.","");
+q("BW6","workshop","org",3,"Why does the author end with Lena at the window with her breakfast forgotten?",["to show how much the project has come to matter to her","to explain what she eats for breakfast","to describe the weather","to introduce a new problem"],0,"Compare this ending with the opening sentences.","She once feared the workshop; now she can't stop watching.","The ending shows her new excitement and pride in what they built.","");
+// Library of things
+q("LT1","things","mi",2,"What is the main idea of the passage?",["Libraries that lend everyday objects save money and waste while continuing the library's mission of access.","Power drills are dangerous to borrow.","Most people prefer buying tools to borrowing them.","Libraries should stop lending books."],0,"Cover the idea, the reasons, the challenges and the conclusion.","The last sentence links it to the library's oldest mission.","The passage explains libraries of things, their benefits and challenges, and their link to the library's purpose.","{B} is one small detail.");
+q("LT2","things","sd",1,"According to the passage, why do some libraries ask borrowers to watch a training video?",["to make sure equipment such as a pressure washer is used safely","to advertise new books","to collect late fees","to teach baking skills"],0,MAP,"Paragraph 3.","Paragraph 3 mentions training before taking home some equipment.","");
+q("LT3","things","sd",2,"Which reason for lending objects does the passage give?",["Many household items are used only a few times a year.","Most families have no garage.","Libraries receive free tools from factories.","Objects last longer when they are borrowed."],0,"Paragraph 2 starts with the simple observation.","Find the stated reason, not one that merely sounds sensible.","The passage says many items are used only a few times a year.","{D} sounds plausible but the passage never says it.");
+q("LT4","things","org",3,"How is paragraph 3 related to paragraph 2?",["Paragraph 2 gives benefits; paragraph 3 describes challenges.","Paragraph 3 repeats paragraph 2.","Paragraph 3 disproves paragraph 2.","Paragraph 2 tells a story; paragraph 3 gives a definition."],0,"Label each paragraph's job.","Paragraph 3 begins “Running a library of things brings challenges …”","Benefits come first, then the difficulties.","{C} is too strong: challenges don't disprove the benefits.");
+q("LT5","things","vc",2,"As used in the final paragraph, <i>access</i> most nearly means",["the ability to use or get","a password","a road","an exit"],0,"“Giving people access to things they could not easily get.”","Substitute each choice.","Access means the chance or ability to use or get something.","");
+q("LT6","things","inf",3,"The example of the student trying a telescope suggests that a library of things can",["help people decide whether something is worth buying","replace all stores","teach astronomy classes","make telescopes cheaper to manufacture"],0,"Why would the student try it before asking for one as a gift?","Trying first lets you learn whether you'd use it.","Borrowing lets people test items before buying.","{B} exaggerates far beyond the passage.");
+const TOPICS={mi:"Main idea & purpose",sd:"Supporting details",inf:"Inference",vc:"Vocabulary in context",org:"Organization & logic",tone:"Tone, style & figurative language"};
+const BOSSES={mi:"The Big-Idea Basilisk",sd:"The Detail Dragon",inf:"The Inference Imp",vc:"The Word Warden",org:"The Structure Sphinx",tone:"The Tone Troll"};
+(function(){function h(s){let x=2166136261;for(const ch of s){x^=ch.charCodeAt(0);x=Math.imul(x,16777619)}return x>>>0}
+P.forEach(p=>{let r=h(p.id+"r6");const idx=[0,1,2,3];for(let i=3;i>0;i--){r=Math.imul(r^(r>>>15),2246822507)>>>0;const j=r%(i+1);[idx[i],idx[j]]=[idx[j],idx[i]]}
+ const c=idx.map(i=>p.c[i]);p.a=idx.indexOf(p.a);p.c=c;if(p.tr)p.tr=p.tr.replace(/\{([A-D])\}/g,(m,L)=>"Choice "+"ABCD"[idx.indexOf("ABCD".indexOf(L))])})})();
+</script>
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const L="ABCD", QCC=["Column A is greater","Column B is greater","The two are equal","Cannot be determined"];
+const LV={1:"Warm-up",2:"Test-level",3:"Challenge"};
+const TITLES=["Page Rookie","Map Maker","Detail Detective","Evidence Hunter","Inference Ace","Context Cracker","Structure Spotter","Tone Reader","Passage Pro","Reading Legend"];
+const NEED=[0,100,250,450,700,1000,1350,1750,2200,2700];
+const BADGES=[["first","First Steps","1st"],["combo5","On Fire","x5"],["combo10","Unstoppable","x10"],["speed","Speed Demon","SPD"],["chal","Challenge Accepted","C10"],["boss1","Boss Slayer","B1"],["bossAll","Dungeon Cleared","B6"],["light15","Perfect Passage","6/6"],["full","Full Dress Rehearsal","36"],["curious","Curious Mind","?"],["week","Sprint Finisher","S"],["perfect","Perfect Drill","100"]];
+const SEC={"n": 36, "min": 35, "cps": [[12, 12], [24, 24]]};
+const MT=[["content","Content gap"],["method","Wrong method"],["timing","Timing"],["careless","Careless"],["changed","Changed answer"]];
+const KEY="argyReading1";
+let S={xp:0,streak:{d:"",n:0},stats:{},missed:[],badges:[],plan:{},boss:{},best:0,tests:[],fast:0,chal:0,asked:0};
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+S.days=S.days||{};S.ver=2;S.mt=S.mt||{};S.mlog=S.mlog||[];
+let saveOK=true;
+const save=()=>{try{S.saved=Date.now();localStorage.setItem(KEY,JSON.stringify(S));saveOK=true}catch(e){saveOK=false}};
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+function dayRec(){const t=new Date().toLocaleDateString("en-CA");return S.days[t]||(S.days[t]={n:0,c:0,xp:0,sec:0,top:{}})}
+let lastAct=Date.now();["click","keydown","touchstart"].forEach(ev=>addEventListener(ev,()=>lastAct=Date.now(),{passive:true}));
+setInterval(()=>{if(document.visibilityState=="visible"&&Date.now()-lastAct<120000){dayRec().sec+=15;save()}},15000);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const today=()=>new Date().toLocaleDateString("en-CA");
+
+/* ---------- XP, levels, badges, fun ---------- */
+function levelOf(x){let l=0;while(l<NEED.length-1&&x>=NEED[l+1])l++;return l}
+function drawHeader(){const l=levelOf(S.xp);$("#lvlNum").textContent=l+1;$("#lvlName").textContent=TITLES[l];
+ const lo=NEED[l],hi=NEED[l+1]||NEED[l]+600;$("#xpBar").style.width=Math.min(100,(S.xp-lo)/(hi-lo)*100)+"%";
+ $("#xpBar").parentElement.title=S.xp+" XP";$("#streak").textContent="Day streak "+S.streak.n;const dl=Math.round((new Date(TEST_DAY+"T00:00")-new Date(today()+"T00:00"))/864e5);$("#count").textContent=dl>1?dl+" days to test day":dl==1?"Test is tomorrow!":dl==0?"Test day: go get it":"Test done!"}
+function addXP(n){const before=levelOf(S.xp);S.xp+=n;dayRec().xp+=n;const after=levelOf(S.xp);save();drawHeader();
+ if(after>before){confetti();toast("Level up! You're now a "+TITLES[after])}}
+function badge(id){if(S.badges.includes(id))return;S.badges.push(id);save();const b=BADGES.find(b=>b[0]==id);confetti();toast("Badge earned: "+b[1]);drawBadges()}
+function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+function confetti(){const c=document.createElement("div");c.className="confetti";const cols=["#ffab91","#2a9d8f","#1f56d1","#3b1208"];
+ for(let i=0;i<48;i++){const p=document.createElement("i");p.style.left=Math.random()*100+"%";p.style.background=cols[i%4];p.style.animationDelay=Math.random()*.4+"s";c.appendChild(p)}
+ document.body.appendChild(c);setTimeout(()=>c.remove(),2200)}
+function touchStreak(){const t=today();if(S.streak.d==t)return;const y=new Date(Date.now()-864e5).toLocaleDateString("en-CA");S.streak.n=S.streak.d==y?S.streak.n+1:1;S.streak.d=t;save();drawHeader()}
+function record(p,ok){touchStreak();const s=S.stats[p.t]||(S.stats[p.t]={n:0,c:0});s.n++;if(ok)s.c++;const dr=dayRec();dr.n++;if(ok)dr.c++;const dt=dr.top[p.t]||(dr.top[p.t]={n:0,c:0});dt.n++;if(ok)dt.c++;
+ if(!p.gen){if(ok)S.missed=S.missed.filter(i=>i!=p.id);else if(!S.missed.includes(p.id))S.missed.push(p.id)}
+ if(ok)badge("first");save()}
+
+/* ---------- problem card ---------- */
+function psHTML(p){const ps=PS[p.ps];if(!ps)return "";return `<details class="psg" open><summary>Passage: ${esc(ps.title)} <span class="tag">${esc(ps.genre)}</span></summary><div class="pt">${ps.p.map((x,i)=>`<p><b>¶${i+1}</b>${esc(x)}</p>`).join("")}</div></details>`}
+function probHTML(p){const tags=`<div class="meta"><span class="tag">${esc(TOPICS[p.t]||"Coach's problem")}</span><span class="tag l${p.l}">${LV[p.l]||"Challenge"}</span>${p.gen?'<span class="tag">New from Coach</span>':""}</div>`;
+ const body=p.gen?(s=>esc(s)):(s=>s);
+ if(p.f=="qc")return tags+`<div class="given">${body(p.g)}</div><div class="cols"><div><small>Column A</small>${body(p.A)}</div><div><small>Column B</small>${body(p.B)}</div></div><div class="choices">${QCC.map((c,i)=>`<button class="ch" data-i="${i}"><span class="bub">${L[i]}</span>${c}</button>`).join("")}</div>`;
+ return tags+(p.ps?psHTML(p):"")+`<p class="q">${body(p.q)}</p><div class="choices">${p.c.map((c,i)=>`<button class="ch" data-i="${i}"><span class="bub">${L[i]}</span>${body(c)}</button>`).join("")}</div>`}
+const plain=s=>String(s).replace(/<[^>]+>/g,"").replace(/&gt;/g,">").replace(/&lt;/g,"<").replace(/&amp;/g,"&");
+function probText(p){return p.f=="qc"?`Quantitative comparison. Given: ${plain(p.g)} Column A: ${plain(p.A)}. Column B: ${plain(p.B)}. Choices: A) Column A is greater B) Column B is greater C) equal D) cannot be determined.`:`${plain(p.q)} Choices: ${p.c.map((c,i)=>L[i]+") "+plain(c)).join("  ")}`}
+function mtHTML(p){return `<div class="mtag" data-id="${esc(p.id)}" data-t="${esc(p.t)}"><b>Why did I miss it? (optional, saved to my mistake log)</b>${MT.map(m=>`<button data-m="${m[0]}">${m[1]}</button>`).join("")}</div>`}
+function fbHTML(p,pick,ok,xp){const body=p.gen?esc:(s=>s);return `<div class="fb"><div class="v ${ok?"g":"b"}">${ok?["Nailed it.","Correct!","Clean solve.","Yes! That's the trick."][Math.floor(Math.random()*4)]:"Not this time — the answer is "+L[p.a]+"."}</div>${xp?`<div class="xpf">+${xp} XP</div>`:""}<p>${body(p.x)}</p>${p.tr?`<p class="trap"><b>Trap check:</b> ${body(p.tr)}</p>`:""}${ok?"":mtHTML(p)}</div>`}
+
+/* ---------- Coach (AI tutor) ---------- */
+let sample=null,coachReady=false;
+const KKEY="argyQuestCoachKey";
+const apiKey=()=>{try{return localStorage.getItem(KKEY)||""}catch(e){return ""}};
+const live=()=>!!sample||!!apiKey();
+const statusText=()=>live()?"":"Live Coach chat is off. Turn it on in Progress → Coach settings. Built-in hints always work.";
+const refreshStatus=()=>$$(".coachStatus").forEach(n=>n.textContent=statusText());
+(async()=>{try{if(window.claude&&claude.use)sample=await claude.use("sample")}catch(e){}setTimeout(()=>{coachReady=true;refreshStatus();if(location.hash=="#progress")drawProgress()},0)})();
+async function askLLM(msgs,onText){
+ if(sample)return sample(msgs,{cache:false,onText});
+ const k=apiKey();if(!k){const e=new Error("no key");e.code="not_granted";throw e}
+ const res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":k,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:"claude-sonnet-5-5",max_tokens:900,messages:msgs})});
+ if(!res.ok){const e=new Error("http "+res.status);e.code=res.status==429?"rate_limited":(res.status==401||res.status==403)?"bad_key":"err";throw e}
+ const j=await res.json();const text=(j.content||[]).filter(b=>b.type=="text").map(b=>b.text).join("");if(onText)onText({text});return {text}}
+async function askJSON(prompt){
+ if(sample&&sample.json)return sample.json(prompt);
+ const r=await askLLM([{role:"user",content:prompt+" Respond with the JSON array only, no other text."}]);
+ const t=r.text,a=t.indexOf("["),b=t.lastIndexOf("]");return JSON.parse(t.slice(a,b+1))}
+const COACH_RULES=`You are "Coach", a fun, upbeat, sharp reading tutor for Argy, a 12-year-old applying to 7th grade. He is preparing for the ISEE Middle Level Reading Comprehension section: six passages with six questions each, 36 questions in 35 minutes (about 5½ minutes per passage), four choices, no penalty for guessing. Question skills: main idea and purpose, supporting details, inference, vocabulary in context, organization and logic, tone/style/figurative language.
+Teach the habits by name: read for structure and make a light paragraph map (each paragraph's job); identify the question type first; go back to the passage for evidence instead of trusting memory; a main idea covers the whole passage, while a detail covers one part; an inference is one small step supported by clues, not a guess; for vocabulary in context, substitute each choice into the sentence; describe a paragraph's role with a verb (introduces, explains, contrasts, supports, concludes); tone comes from word choice across the passage, so avoid extreme labels; eliminate answers that are too broad, too narrow, exaggerated, reversed, or true but not answering the question.
+Style: Socratic. Unless Argy has already answered or asks for the full solution, give ONE hint or ONE guiding question (often: which paragraph or sentence holds the evidence?) and stop. Keep it under 80 words. Plain text only. Be encouraging and a little playful, but honest: if his answer lacks evidence, say so kindly and point to the exact line. Never reveal the correct answer before he has picked one unless he explicitly asks to see it.`;
+function makeCoach(box){
+ box.innerHTML=`<div class="head"><svg class="av" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="22" fill="#ffab91" stroke="#3b1208" stroke-width="2"/><circle cx="16" cy="20" r="3" fill="#3b1208"/><circle cx="30" cy="20" r="3" fill="#3b1208"/><path d="M14 29q9 8 18 0" stroke="#3b1208" stroke-width="2.5" fill="none" stroke-linecap="round"/><rect x="9" y="8" width="28" height="6" rx="2" fill="#3b1208"/></svg><div><h3>Coach</h3><span class="note">Your tutor. Ask anything about this problem.</span></div></div>
+ <div class="log" aria-live="polite"></div>
+ <div class="chips"><button class="chip" data-k="h">Hint</button><button class="chip" data-k="why">Why was I wrong?</button><button class="chip" data-k="trick">Show the fastest trick</button><button class="chip" data-k="twin">Give me a harder twin</button></div>
+ <form class="ask"><input type="text" placeholder="Type a question or your thinking..." aria-label="Ask Coach"><button class="btn">Ask</button></form>
+ <p class="note coachStatus">${coachReady?statusText():""}</p>`;
+ const C={box,log:box.querySelector(".log"),p:null,pick:null,hints:0,msgs:[],busy:false};
+ const add=(t,who)=>{const d=document.createElement("div");d.className="msg "+who;d.textContent=t;C.log.appendChild(d);C.log.scrollTop=1e6;return d};
+ C.set=(p)=>{C.p=p;C.pick=null;C.hints=0;C.msgs=[];C.log.innerHTML="";add(["Ready when you are. Box the question first!","Read the last sentence first. What are they really asking?","New problem, new XP. Try it before you peek at hints.","Fresh one. Which tool fits: estimate, backsolve, or test values?"][Math.floor(Math.random()*4)],"c")};
+ C.answered=(i)=>{C.pick=i;if(i!=C.p.a)add("That one got away. Tap “Why was I wrong?” and we'll find the exact slip.","c")};
+ async function ai(userText,show){
+  if(!live()){add("Live chat is switched off on this computer. A grown-up can turn it on in Progress → Coach settings. The Hint button always works!","c");return}
+  if(C.busy)return;C.busy=true;S.asked++;save();if(S.asked>=5)badge("curious");
+  if(show)add(show,"u");
+  const ctx=`${COACH_RULES}\n\nCURRENT PROBLEM: ${probText(C.p)}\nCorrect answer: ${L[C.p.a]} (keep secret unless Argy has answered or asks to see it).\nWorked solution for your reference: ${plain(C.p.x)}\nArgy's answer so far: ${C.pick==null?"not answered yet":L[C.pick]+(C.pick==C.p.a?" (correct)":" (incorrect)")}.\n\nArgy says: `;
+  if(!C.msgs.length)C.msgs.push({role:"user",content:ctx+userText});else C.msgs.push({role:"user",content:userText});
+  const d=add("Thinking...","c");
+  try{const r=await askLLM(C.msgs,({text})=>{d.textContent=text;C.log.scrollTop=1e6});d.textContent=r.text;C.msgs.push({role:"assistant",content:r.text})}
+  catch(e){C.msgs.pop();d.textContent=e&&e.code=="rate_limited"?"Coach needs a short breather. Try again in a minute.":e&&e.code=="not_granted"?"Coach isn't switched on for this page. Built-in hints still work.":e&&e.code=="bad_key"?"My Coach key isn't working. A grown-up can check it in Progress → Coach settings.":"Coach couldn't answer just now. Try again."}
+  C.busy=false}
+ box.querySelector(".chips").onclick=e=>{const k=e.target.dataset.k;if(!k||!C.p)return;
+  if(k=="h"){if(C.hints<2){add(C.p.h[C.hints],"c");C.hints++}else if(C.pick==null)ai("I used both hints and I'm still stuck. Give me one more small nudge, not the answer.","Still stuck — one more nudge?");else add("You've seen the answer now. Ask me how to do it faster!","c")}
+  if(k=="why"){if(C.pick==null){add("Pick an answer first, then I'll check your thinking.","c");return}if(C.pick==C.p.a){add("You got it right! Want the fastest trick instead?","c");return}
+   if(live())ai(`I picked ${L[C.pick]} but the answer is ${L[C.p.a]}. Explain what thinking probably led me to ${L[C.pick]} and the exact step where it went wrong. Then give me one tip so I don't fall for it again.`,"Why was "+L[C.pick]+" wrong?");else add(C.p.tr||C.p.x,"c")}
+  if(k=="trick"){if(live())ai(C.pick==null?"What tool should I use first on this one? Don't solve it.":"Show me the fastest way to solve this on the real test, in 3 short steps.","What's the fastest trick?");else add(C.pick==null?C.p.h[0]:C.p.x,"c")}
+  if(k=="twin")twin(C,add)};
+ box.querySelector("form").onsubmit=e=>{e.preventDefault();const i=e.target.querySelector("input");const t=i.value.trim();if(!t)return;i.value="";if(!C.p)return;ai(t,t)};
+ return C}
+async function twin(C,add){if(!live()){add("Harder twins need live Coach. Try Challenge mode in Practice instead!","c");return}
+ add("Building you a harder twin...","c");
+ try{const r=await genProblems(C.p.t,1,`a harder twin of this problem (same skill, one extra twist): ${probText(C.p)}`);if(!r.length)throw 0;queueFront(r);add("Your twin is next in Practice. Go get it!","c");if(location.hash!="#practice")location.hash="#practice";else nextP()}catch(e){add("Couldn't build one right now. Try again in a minute.","c")}}
+async function genProblems(t,n,about){
+ const qcNote=t=="qc";
+ const prompt=`Write ${n} original ISEE Middle Level Reading Comprehension multiple-choice problem(s) for a strong 7th-grade applicant: ${about}. Make them challenging but each with a short original passage of 120–180 words included at the start of the question text, followed by the question. Double-check every answer. Return ONLY a JSON array. Each item: ${qcNote?'{"g":"given information (plain text)","A":"Column A quantity","B":"Column B quantity","a":0-3 (0=A greater,1=B greater,2=equal,3=cannot be determined)':'{"q":"question text","c":["choice","choice","choice","choice"],"a":index 0-3 of correct choice'},"h":["first hint","second hint"],"x":"short worked solution","tr":"the trap answer and why it is tempting"}. Plain text only, use × ÷ ² symbols, no LaTeX.`;
+ const v=await askJSON(prompt);const arr=Array.isArray(v)?v:(v&&Array.isArray(v.problems)?v.problems:[]);
+ return arr.filter(o=>o&&Number.isInteger(o.a)&&o.a>=0&&o.a<4&&Array.isArray(o.h)&&o.h.length>=2&&o.x&&(qcNote?(o.g&&o.A&&o.B):(o.q&&Array.isArray(o.c)&&o.c.length==4)))
+  .map((o,i)=>({id:"gen"+Date.now()+i,t,l:3,f:qcNote?"qc":"mc",gen:true,q:o.q,c:o.c&&o.c.map(String),g:o.g,A:o.A,B:o.B,a:o.a,h:o.h.map(String),x:String(o.x),tr:o.tr?String(o.tr):""}))}
+
+/* ---------- Practice ---------- */
+const coach1=makeCoach($("#coachBox"));
+$("#pTopic").innerHTML=`<option value="mix">Mixed (all topics)</option>`+Object.entries(TOPICS).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
+let pq=[],pcur=null,combo=0,t0=0,pAnswered=false,pExtra=[];
+function buildQueue(){const t=$("#pTopic").value,l=$("#pLevel").value;
+ let pool=P.filter(p=>(t=="mix"||p.t==t));
+ if(l=="miss")pool=pool.filter(p=>S.missed.includes(p.id));else if(l=="23")pool=pool.filter(p=>p.l>=2);else if(l!="all")pool=pool.filter(p=>p.l==+l);
+ pq=(t=="mix"&&l!="miss")?shuffle(Object.keys(PS)).flatMap(id=>pool.filter(p=>p.ps==id)):shuffle(pool)}
+function queueFront(arr){pExtra.unshift(...arr)}
+function nextP(){if(pExtra.length)pcur=pExtra.shift();else{if(!pq.length)buildQueue();pcur=pq.shift()}
+ const box=$("#pCard");
+ if(!pcur){box.innerHTML=`<h3>Nothing here yet</h3><p class="note">${$("#pLevel").value=="miss"?"No missed problems to review. Nice work!":"No problems match. Try another filter."}</p>`;return}
+ pAnswered=false;t0=Date.now();box.innerHTML=probHTML(pcur)+`<div id="pFb"></div><div class="row" style="margin-top:16px"><button class="btn" id="pNext">Skip</button>${live()?'<button class="btn ghost" id="pGen">Coach: make 3 new challenge problems</button>':""}</div>`;
+ coach1.set(pcur);bindChoices(box,pcur,answerP);
+ $("#pNext").onclick=nextP;const g=$("#pGen");if(g)g.onclick=async()=>{g.disabled=true;g.textContent="Coach is writing problems...";
+  try{const t=$("#pTopic").value=="mix"?pcur.t:$("#pTopic").value;const r=await genProblems(t,3,`on the topic “${TOPICS[t]}”`);if(!r.length)throw 0;queueFront(r);g.textContent=r.length+" new problems queued up next!"}catch(e){g.textContent="Coach couldn't write them now. Try again later.";g.disabled=false}}}
+function bindChoices(box,p,fn){box.querySelectorAll(".ch").forEach(b=>b.onclick=()=>fn(+b.dataset.i,box,p))}
+function mark(box,p,i){box.querySelectorAll(".ch").forEach(b=>{const k=+b.dataset.i;b.disabled=true;if(k==p.a)b.classList.add("good");else if(k==i)b.classList.add("bad")})}
+function answerP(i,box,p){if(pAnswered)return;pAnswered=true;const ok=i==p.a,secs=(Date.now()-t0)/1000;mark(box,p,i);record(p,ok);logTime(p,secs);
+ let xp=0;if(ok){combo++;xp=10*p.l;if(coach1.hints)xp=Math.ceil(xp/2);if(secs<40&&!coach1.hints){xp+=5;S.fast++;if(S.fast>=10)badge("speed")}
+  if(combo>=5)xp*=2;else if(combo>=3)xp=Math.round(xp*1.5);if(p.l==3){S.chal++;if(S.chal>=10)badge("chal")}
+  if(combo==5)badge("combo5");if(combo==10)badge("combo10");addXP(xp)}else combo=0;
+ $("#combo").textContent="Combo "+combo+(combo>=5?" · XP ×2":combo>=3?" · XP ×1.5":"");
+ $("#pFb").innerHTML=fbHTML(p,i,ok,xp);$("#pNext").textContent="Next problem";coach1.answered(i)}
+$("#pTopic").onchange=$("#pLevel").onchange=()=>{buildQueue();nextP()};
+
+/* ---------- Boss battles ---------- */
+const coach2=makeCoach($("#coachBox2"));
+function bossIcon(k,done){const hue={mi:"#3b1208",sd:"#2a9d8f",inf:"#7a4fd6",vc:"#1f56d1",org:"#c07a12",tone:"#d4271c"}[k];
+ return `<svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><ellipse cx="32" cy="58" rx="20" ry="4" fill="#0002"/><path d="M12 54V30a20 20 0 0 1 40 0v24l-7-5-6 5-7-5-7 5-6-5z" fill="${hue}" stroke="#22252b" stroke-width="2"/><path d="M14 22l-6-12 12 6M50 22l6-12-12 6" fill="${hue}" stroke="#22252b" stroke-width="2"/><circle cx="25" cy="30" r="5" fill="#fff"/><circle cx="39" cy="30" r="5" fill="#fff"/><circle cx="26" cy="31" r="2.4" fill="#22252b"/><circle cx="38" cy="31" r="2.4" fill="#22252b"/>${done?'<path d="M22 42h20" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M8 8l48 48" stroke="#ffab91" stroke-width="5" stroke-linecap="round"/>':'<path d="M22 42l5-3 5 3 5-3 5 3" stroke="#fff" stroke-width="2.5" fill="none"/>'}</svg>`}
+function drawBosses(){$("#bossGrid").innerHTML=Object.keys(TOPICS).map(k=>`<button class="boss ${S.boss[k]?"done":""}" data-b="${k}">${bossIcon(k,S.boss[k])}<div><b>${BOSSES[k]}</b><span>${TOPICS[k]} · ${S.boss[k]?"Defeated":"Undefeated"}</span></div></button>`).join("");
+ $$("#bossGrid .boss").forEach(b=>b.onclick=()=>startBoss(b.dataset.b))}
+let B=null;
+function startBoss(k){const pool=P.filter(p=>p.t==k);const q=[...shuffle(pool.filter(p=>p.l==3)),...shuffle(pool.filter(p=>p.l==2)),...shuffle(pool.filter(p=>p.l==1))];
+ B={k,q,hits:0,hearts:3,cur:null,done:false};$("#bossPick").hidden=true;$("#bossFight").hidden=false;$("#bName").textContent=BOSSES[k];drawArena();nextBoss()}
+function drawArena(){$("#hearts").innerHTML=[0,1,2].map(i=>`<svg width="26" height="24" viewBox="0 0 26 24" aria-label="${i<B.hearts?"heart":"lost heart"}"><path d="M13 22S2 15 2 8a5.5 5.5 0 0 1 11-2 5.5 5.5 0 0 1 11 2c0 7-11 14-11 14z" fill="${i<B.hearts?"#d4271c":"none"}" stroke="#d4271c" stroke-width="2"/></svg>`).join("");$("#bHp").style.width=(100-B.hits*20)+"%"}
+function nextBoss(){const box=$("#bCard");B.cur=B.q.shift();if(!B.cur){endBoss(false);return}
+ B.ans=false;B.t0=Date.now();box.innerHTML=probHTML(B.cur)+`<div id="bFb"></div><div class="row" style="margin-top:16px"><button class="btn" id="bNext" hidden>Next attack</button></div>`;coach2.set(B.cur);
+ bindChoices(box,B.cur,(i,box,p)=>{if(B.ans)return;B.ans=true;const ok=i==p.a;mark(box,p,i);record(p,ok);logTime(p,(Date.now()-B.t0)/1000);coach2.answered(i);
+  if(ok){B.hits++;$("#bHp").parentElement.classList.remove("shake");void $("#bHp").offsetWidth;$("#bHp").parentElement.classList.add("shake");addXP(10*p.l)}else{B.hearts--;box.classList.remove("shake");void box.offsetWidth;box.classList.add("shake")}
+  drawArena();$("#bFb").innerHTML=fbHTML(p,i,ok,ok?10*p.l:0);const n=$("#bNext");n.hidden=false;
+  if(B.hits>=5){n.textContent="Finish the boss";n.onclick=()=>endBoss(true)}else if(B.hearts<=0){n.textContent="See result";n.onclick=()=>endBoss(false)}else n.onclick=nextBoss})}
+function endBoss(win){const box=$("#bCard");B.done=true;
+ if(win){const first=!S.boss[B.k];S.boss[B.k]=true;save();confetti();addXP(first?150:50);badge("boss1");if(Object.keys(TOPICS).every(k=>S.boss[k]))badge("bossAll");
+  box.innerHTML=`<h2>${esc(BOSSES[B.k])} is defeated!</h2><p class="lead">+${first?150:50} XP bonus. ${first?"A new trophy for the wall.":"Rematch win — sharper every time."}</p><button class="btn" id="bBack">Back to the dungeon</button>`}
+ else box.innerHTML=`<h2>The boss wins this round</h2><p class="lead">Every miss is a lesson. Review them in Practice with “My missed problems,” ask Coach about the traps, then come back stronger.</p><button class="btn" id="bBack">Back to the dungeon</button>`;
+ $("#bBack").onclick=leaveBoss}
+function leaveBoss(){$("#bossPick").hidden=false;$("#bossFight").hidden=true;drawBosses()}
+$("#bQuit").onclick=leaveBoss;
+
+/* ---------- Lightning ---------- */
+let LT=null;
+function drawLightning(){$("#lBox").innerHTML=`<div class="row" style="justify-content:space-between"><div><div class="note">Your record</div><div class="score">${S.best}</div></div><button class="btn yel" id="lGo" style="font-size:19px;padding:14px 26px">Start 6:00 passage drill</button></div>`;$("#lGo").onclick=startLightning}
+function startLightning(){const id=shuffle(Object.keys(PS))[0];LT={q:P.filter(p=>p.ps==id),n:0,c:0,log:[],end:Date.now()+360000,max:6};lNext();LT.timer=setInterval(()=>{const s=Math.max(0,Math.ceil((LT.end-Date.now())/1000));const c=$("#lClock");if(c){c.textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0");c.classList.toggle("low",s<=20)}if(s<=0)endLightning()},250)}
+function lNext(){if(LT.max&&LT.n>=LT.max){endLightning();return}const p=LT.q[LT.n%LT.q.length];LT.cur=p;LT.t0=Date.now();$("#lBox").innerHTML=`<div class="tbar"><span class="clock" id="lClock">6:00</span><b>Correct: ${LT.c}</b></div>`+probHTML(p);
+ bindChoices($("#lBox"),p,(i,box,p)=>{const ok=i==p.a;record(p,ok);logTime(p,(Date.now()-LT.t0)/1000);if(ok)LT.c++;LT.log.push([p,i]);LT.n++;lNext()})}
+function endLightning(){clearInterval(LT.timer);const c=LT.c;const rec=c>S.best;if(rec)S.best=c;save();addXP(c*5);if(c>=6)badge("light15");if(rec&&c>0)confetti();
+ const miss=LT.log.filter(([p,i])=>i!=p.a);
+ $("#lBox").innerHTML=`<div class="score">${c}</div><p class="lead">${rec?"New record! ":""}${c} correct out of ${LT.log.length} tried. +${c*5} XP.</p>${miss.length?`<h3 style="margin:10px 0">Review the ones that got away</h3>`+miss.map(([p,i])=>`<div class="panel" style="margin-bottom:10px">${probHTML(p)}${fbHTML(p,i,false,0)}</div>`).join(""):""}<button class="btn" id="lAgain">Go again</button>`;
+ $$("#lBox .ch").forEach(b=>b.disabled=true);$$("#lBox details.psg").forEach(d=>d.open=false);miss.forEach(([p,i],k)=>{});$("#lAgain").onclick=startLightning;LT=null}
+
+/* ---------- Test simulation ---------- */
+let TS=null;
+function drawTestHome(){const hist=S.tests.slice(-5).reverse();
+ $("#tBox").innerHTML=`<div class="row"><button class="btn yel" data-n="36">Full section: 6 passages · 36 questions · 35:00</button><button class="btn" data-n="12">Mini test: 2 passages · 12 questions · 12:00</button></div>
+ ${hist.length?`<h3 style="margin:22px 0 8px">Recent results</h3><table><tr><th>Date</th><th>Test</th><th style="text-align:right">Score</th></tr>${hist.map(t=>`<tr><td>${esc(t.d)}</td><td>${t.n==36?"Full":"Mini"}</td><td style="text-align:right">${t.c} / ${t.n} (${Math.round(t.c/t.n*100)}%)</td></tr>`).join("")}</table>`:""}`;
+ $$("#tBox [data-n]").forEach(b=>b.onclick=()=>startTest(+b.dataset.n))}
+function startTest(n){const ids=shuffle(Object.keys(PS)).slice(0,n/6);const q=ids.flatMap(id=>P.filter(p=>p.ps==id));
+ TS={q,ans:Array(n).fill(null),flag:Array(n).fill(false),i:0,n,end:Date.now()+(n==36?35:12)*60000};
+ TS.lim=Math.round((TS.end-Date.now())/1000);TS.timer=setInterval(tick,500);drawTest()}
+function tick(){const s=Math.max(0,Math.ceil((TS.end-Date.now())/1000));const c=$("#tClock");if(c){c.textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0");c.classList.toggle("low",s<=120)}cpUpdate(s);if(s<=0)finishTest()}
+function cpUpdate(s){const el=$("#tCp");if(!el||!TS||!TS.lim)return;const used=TS.lim-s,f=TS.n/SEC.n,g=TS.lim/(SEC.min*60),done=TS.ans.filter(a=>a!=null).length;
+ const cps=SEC.cps.map(([q,m])=>[Math.max(1,Math.round(q*f)),Math.round(m*60*g)]);const nx=cps.find(([q,t])=>used<t&&done<q);
+ if(!nx){el.textContent=done>=TS.n?"All answered. Use spare time on flagged questions.":"Past the last checkpoint: answer everything, guess if needed.";el.className="cp";return}
+ const [q,t]=nx,late=used>t-60&&done<q-1;el.textContent=`Checkpoint: Q${q} by ${Math.floor(t/60)}:${String(t%60).padStart(2,"0")} used`+(late?" (speed up a little)":"");el.className="cp"+(late?" late":" ok")}
+function drawTest(){const p=TS.q[TS.i];
+ $("#tBox").innerHTML=`<div class="tbar"><span class="clock" id="tClock"></span><span class="cp" id="tCp"></span><b>Question ${TS.i+1} of ${TS.n}</b><span style="flex:1"></span><button class="btn ghost" id="tFlag">${TS.flag[TS.i]?"Unflag":"Flag to revisit"}</button><button class="btn yel" id="tDone">Submit test</button></div>`+probHTML(p)+
+ `<div class="row" style="margin-top:16px"><button class="btn ghost" id="tPrev" ${TS.i?"":"disabled"}>Previous</button><button class="btn" id="tNext">${TS.i<TS.n-1?"Next":"Review"}</button></div><div class="qnav">${TS.q.map((_,k)=>`<button data-k="${k}" class="${TS.ans[k]!=null?"ans":""} ${k==TS.i?"cur":""} ${TS.flag[k]?"flag":""}" aria-label="Question ${k+1}">${k+1}</button>`).join("")}</div><p class="note">Pink underline = flagged. Grey = answered. Blank bubbles left at the end are a free point thrown away!</p>`;
+ tick();const a=TS.ans[TS.i];if(a!=null)$$("#tBox .ch")[a].classList.add("pick");
+ $$("#tBox .ch").forEach(b=>b.onclick=()=>{TS.ans[TS.i]=+b.dataset.i;if(TS.i<TS.n-1){TS.i++;drawTest()}else drawTest()});
+ $("#tPrev").onclick=()=>{TS.i--;drawTest()};$("#tNext").onclick=()=>{if(TS.i<TS.n-1){TS.i++;drawTest()}else{const f=TS.flag.indexOf(true),b=TS.ans.indexOf(null);if(b>-1||f>-1){TS.i=b>-1?b:f;drawTest();toast(b>-1?"Question "+(b+1)+" is still blank":"Checking flagged question "+(f+1))}}};
+ $("#tFlag").onclick=()=>{TS.flag[TS.i]=!TS.flag[TS.i];drawTest()};$("#tDone").onclick=()=>{const blank=TS.ans.filter(a=>a==null).length;if(blank&&!$("#tDone").dataset.sure){$("#tDone").dataset.sure=1;$("#tDone").textContent=blank+" blank — submit anyway?";return}finishTest()};
+ $$("#tBox .qnav button").forEach(b=>b.onclick=()=>{TS.i=+b.dataset.k;drawTest()})}
+function finishTest(){if(!TS)return;clearInterval(TS.timer);let c=0;const per={};
+ TS.q.forEach((p,k)=>{const ok=TS.ans[k]==p.a;if(ok)c++;const s=per[p.t]||(per[p.t]={n:0,c:0});s.n++;if(ok)s.c++;record(p,ok)});
+ S.tests.push({d:today(),n:TS.n,c,u:Math.round((TS.n==36?2100:720)-Math.max(0,(TS.end-Date.now())/1000))});save();addXP(c*10+50);if(TS.n==36)badge("full");if(c==TS.n)badge("perfect");if(c/TS.n>=.8)confetti();
+ const pct=Math.round(c/TS.n*100),T=TS;TS=null;
+ $("#tBox").innerHTML=`<div class="row" style="align-items:flex-end;gap:24px"><div><div class="note">Score</div><div class="score">${c}/${T.n}</div></div><div><b>${pct}%</b> · +${c*10+50} XP<br><span class="note">${pct>=85?"Flying colors. Keep this sharp.":pct>=70?"Strong. Hunt down the misses below.":"Good baseline. The misses below are your study map."}</span>${T.n==SEC.n?`<br><span class="note">Practice scaled-score estimate: <b>${760+Math.round(180*c/T.n)}</b> on the 760–940 scale (rough estimate, not official)</span>`:""}</div></div>
+ <h3 style="margin:20px 0 8px">By topic</h3><div class="mast">${Object.entries(per).map(([k,s])=>`<div class="mrow"><span>${TOPICS[k]}</span><div class="bar"><i style="width:${s.c/s.n*100}%"></i></div><em>${s.c}/${s.n}</em></div>`).join("")}</div>
+ <h3 style="margin:22px 0 8px">Review every miss</h3>${T.q.map((p,k)=>T.ans[k]==p.a?"":`<div class="panel" style="margin-bottom:12px"><b>Question ${k+1}</b> · your answer: ${T.ans[k]==null?"blank":L[T.ans[k]]}${probHTML(p)}${fbHTML(p,T.ans[k],false,0)}</div>`).join("")||"<p>No misses. Incredible.</p>"}
+ <div class="row"><button class="btn" id="tAgain">Back to tests</button><a class="btn ghost" href="#practice" style="text-decoration:none;display:inline-flex;align-items:center" id="tMiss">Practice my misses</a></div>`;
+ $$("#tBox .ch").forEach(b=>b.disabled=true);$$("#tBox details.psg").forEach(d=>d.open=false);
+ T.q.forEach((p,k)=>{});$$("#tBox .panel").forEach((pn,idx)=>{});
+ $("#tAgain").onclick=drawTestHome;$("#tMiss").onclick=()=>{$("#pLevel").value="miss";buildQueue()}}
+
+/* ---------- Plan ---------- */
+const TEST_DAY="2026-12-05";
+const PLAN=[["Sprint 1 · Read for structure",[
+ ["Sat Nov 28","Passage routine + main idea","Booklet p. 29–30: the repeatable passage routine, passage mapping and main-idea questions. Then one app passage (Practice, Mixed).","practice:mix:all"],
+ ["Sun Nov 29","Details + inference (light day)","Booklet p. 30–31: supporting details and inference vs guess. Then app Inference practice. Keep it to 20 minutes on Quant full-test day.","practice:inf:all"],
+ ["Mon Nov 30","Vocabulary in context + organization","Booklet p. 31–32. Then two app passages and fight The Word Warden.","practice:vc:all"],
+ ["Tue Dec 1","Full Reading section","App Full section: 6 passages in 35 minutes. Checkpoints: 2 passages by 12:00, 4 by 24:00. Tag every miss with why.","test"]]],
+["Sprint 2 · Evidence and stamina",[
+ ["Wed Dec 2","Tone + passage types","Booklet p. 32–34: tone, figurative language, and literary, science, history and biography passages. Then fight The Tone Troll.","practice:tone:all"],
+ ["Thu Dec 3","6-minute passage drills","Booklet p. 35 timed drill, then two app 6-minute passage drills (Lightning).","lightning"],
+ ["Fri Dec 4","Light review","10 minutes: booklet p. 35–36 Mixed Review and the test-day reading habits. Then stop.","toolkit"]]]];
+function drawPlan(){let html="",k=0;PLAN.forEach(([w,days],wi)=>{html+=`<div class="week"><h3>${w}</h3>`;days.forEach((d,di)=>{const id="s"+wi+"d"+di,done=S.plan[id];
+ html+=`<div class="day ${done?"done":""}"><input type="checkbox" data-id="${id}" ${done?"checked":""} aria-label="Done: ${esc(d[1])}"><div><b>${d[0]}: ${d[1]}</b><p>${d[2]}</p><button class="btn ghost go" data-act="${d[3]}">Open in app</button></div></div>`});html+=`</div>`});
+ html+=`<div class="panel"><h3>Sat Dec 5: Test day</h3><ul><li>Sleep 9+ hours Thursday and Friday nights, not just Friday.</li><li>Breakfast with protein. Bring a water bottle and a sweater.</li><li>Two sharpened No. 2 pencils and an eraser (or a charged device if testing online).</li><li>In the room: box the question, use the toolkit, skip after 45 seconds, fill every bubble.</li></ul></div>`;
+ $("#planBox").innerHTML=html;
+ $$("#planBox input").forEach(c=>c.onchange=()=>{S.plan[c.dataset.id]=c.checked;save();if(c.checked){addXP(25);toast("+25 XP for finishing a plan day")}
+  PLAN.forEach(([w,days],wi)=>{if(days.every((d,di)=>S.plan["s"+wi+"d"+di]))badge("week")});drawPlan();drawMission()});
+ $$("#planBox .go").forEach(b=>b.onclick=()=>act(b.dataset.act))}
+function act(a){const [v,t,l]=a.split(":");if(v=="practice"){$("#pTopic").value=t;$("#pLevel").value=l;buildQueue();pExtra=[];if(location.hash=="#practice")nextP()}location.hash="#"+v}
+function drawMission(){let found=null;PLAN.some(([w,days],wi)=>days.some((d,di)=>{if(!S.plan["s"+wi+"d"+di]){found=[w,d,wi,di];return true}}));
+ if(!found){$("#mTitle").textContent="Plan complete!";$("#mText").textContent="Keep sharp with a Lightning round or a full test.";$("#mGo").onclick=()=>location.hash="#lightning";return}
+ const [w,d,wi,di]=found;$("#mTitle").textContent=d[0]+": "+d[1];$("#mText").textContent=d[2];$("#mGo").onclick=()=>act(d[3])}
+
+document.addEventListener("click",e=>{const b=e.target.closest(".mtag button");if(!b)return;const box=b.parentElement,m=b.dataset.m,prev=box.dataset.on;
+ S.mt=S.mt||{};S.mlog=S.mlog||[];if(prev){S.mt[prev]=Math.max(0,(S.mt[prev]||0)-1);const i=S.mlog.findIndex(x=>x.k==box.dataset.k);if(i>-1)S.mlog.splice(i,1)}
+ box.querySelectorAll("button").forEach(x=>x.classList.remove("on"));if(prev==m){box.dataset.on="";save();return}
+ b.classList.add("on");box.dataset.on=m;box.dataset.k=box.dataset.k||String(Date.now())+Math.random().toString(36).slice(2,6);S.mt[m]=(S.mt[m]||0)+1;
+ S.mlog.push({k:box.dataset.k,d:today(),id:box.dataset.id,t:box.dataset.t,m});if(S.mlog.length>300)S.mlog.splice(0,S.mlog.length-300);save()});
+/* ---------- Progress ---------- */
+function logTime(p,secs){secs=Math.max(0,Math.min(secs,300));const dr=dayRec();dr.qt=(dr.qt||0)+secs;dr.qn=(dr.qn||0)+1;const dt=dr.top[p.t];if(dt){dt.s=(dt.s||0)+secs;dt.q=(dt.q||0)+1}const st=S.stats[p.t];if(st){st.s=(st.s||0)+secs;st.q=(st.q||0)+1}save()}
+function buildReport(){const days=Object.keys(S.days).sort();const tot=days.reduce((a,d)=>{const r=S.days[d];return {n:a.n+r.n,c:a.c+r.c,sec:a.sec+r.sec,qt:a.qt+(r.qt||0),qn:a.qn+(r.qn||0)}},{n:0,c:0,sec:0,qt:0,qn:0});
+ const pct=(c,n)=>n?Math.round(c/n*100)+"%":"–";const dl=Math.round((new Date(TEST_DAY+"T00:00")-new Date(today()+"T00:00"))/864e5);const L=[];
+ L.push("Argy's Reading Quest progress report ("+new Date().toLocaleDateString([], {month:"short",day:"numeric"})+")");
+ L.push("Test day Dec 5"+(dl>0?" · "+dl+" days left":""));
+ L.push("Level "+(levelOf(S.xp)+1)+" "+TITLES[levelOf(S.xp)]+" · "+S.xp+" XP · streak "+S.streak.n+" days");
+ L.push("Overall: "+tot.c+"/"+tot.n+" correct ("+pct(tot.c,tot.n)+")"+(tot.qn?" · avg "+Math.round(tot.qt/tot.qn)+" s per question (test pace about 58 s)":""));
+ L.push("Studied "+fmtMin(tot.sec)+" over "+days.length+" day(s) · plan sessions done "+Object.values(S.plan).filter(Boolean).length+"/"+PLAN.reduce((a,w)=>a+w[1].length,0));
+ L.push("");L.push("By topic:");Object.entries(TOPICS).forEach(([k,v])=>{const s=S.stats[k];if(s&&s.n)L.push("• "+v+": "+s.c+"/"+s.n+" ("+pct(s.c,s.n)+")"+(s.q?", "+Math.round(s.s/s.q)+" s each":""))});
+ if(S.tests.length){L.push("");L.push("Practice tests:");S.tests.forEach(t=>L.push("• "+t.d+" "+(t.n==36?"Full":"Mini")+": "+t.c+"/"+t.n+" ("+pct(t.c,t.n)+")"+(t.u!=null?" in "+Math.floor(t.u/60)+":"+String(t.u%60).padStart(2,"0"):"")+(t.n==SEC.n?" · est. "+(760+Math.round(180*t.c/t.n)):"")))}
+ L.push("");L.push("Last 7 days:");days.slice(-7).forEach(d=>{const r=S.days[d];L.push("• "+d.slice(5)+": "+r.c+"/"+r.n+" ("+pct(r.c,r.n)+"), "+fmtMin(r.sec)+(r.qn?", "+Math.round(r.qt/r.qn)+" s/Q":""))});
+ L.push("");L.push("Bosses beaten "+Object.values(S.boss).filter(Boolean).length+"/6 · Lightning record "+S.best+" · problems to redo "+S.missed.length);
+ let code="";try{code=btoa(unescape(encodeURIComponent(JSON.stringify({v:2,xp:S.xp,stats:S.stats,days:S.days,tests:S.tests,boss:S.boss,best:S.best,missed:S.missed,plan:S.plan,streak:S.streak,mt:S.mt}))))}catch(e){}
+ const mtc=S.mt||{};if(MT.some(m=>mtc[m[0]])){L.push("");L.push("Why he missed (self-tagged): "+MT.filter(m=>mtc[m[0]]).map(m=>m[1]+" "+mtc[m[0]]).join(", "))}
+ L.push("");L.push("Data code (paste into Claude for a full analysis):");L.push(code);return L.join("\n")}
+async function sendReport(){const t=buildReport();const m=x=>{const n=$("#repMsg");if(n)n.textContent=x};
+ try{if(navigator.share){await navigator.share({title:"Argy's ISEE reading progress",text:t});m("Report sent.");return}}catch(e){if(e&&e.name=="AbortError")return}
+ try{await navigator.clipboard.writeText(t);m("Report copied. Paste it into a text or email.")}catch(e){$("#bkText").value=t;$("#bkText").closest("details").open=true;m("Copy the report from the box under Backup & restore.")}}
+
+const fmtMin=s=>s<60?"<1 min":s<3600?Math.round(s/60)+" min":Math.floor(s/3600)+" h "+Math.round(s%3600/60)+" min";
+function drawProgress(){const days=Object.entries(S.days).sort((a,b)=>a[0]<b[0]?1:-1);
+ const tot=days.reduce((a,[d,r])=>({n:a.n+r.n,c:a.c+r.c,sec:a.sec+r.sec}),{n:0,c:0,sec:0});
+ const acc=tot.n?Math.round(tot.c/tot.n*100):0;
+ const weak=Object.entries(TOPICS).map(([k,v])=>{const s=S.stats[k];return {k,v,n:s?s.n:0,p:s&&s.n?s.c/s.n:0}}).filter(o=>o.n>=4).sort((a,b)=>a.p-b.p).slice(0,2);
+ const last14=Object.keys(S.days).sort().slice(-14);
+ const saved=S.saved?new Date(S.saved).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"not yet";
+ const tq=Object.values(S.stats).reduce((a,s)=>({s:a.s+(s.s||0),q:a.q+(s.q||0)}),{s:0,q:0}),spd=tq.q?Math.round(tq.s/tq.q):0;
+ $("#progBox").innerHTML=`<div class="row" style="margin-bottom:16px"><button class="btn yel" id="repBtn">Send progress report</button><span class="note" id="repMsg">Sends a summary by text or email.</span></div><div class="tiles" style="margin-bottom:20px">
+  <div class="tile"><span>Problems solved</span><b style="font-size:34px">${tot.c} / ${tot.n}</b><span>${acc}% correct overall</span></div>
+  <div class="tile"><span>Speed</span><b style="font-size:34px">${spd?spd+" s":"–"}</b><span>average per question · test pace is about 58 s</span></div>
+  <div class="tile"><span>Time studied</span><b style="font-size:34px">${fmtMin(tot.sec)}</b><span>across ${days.length} day${days.length==1?"":"s"}</span></div>
+  <div class="tile"><span>Level</span><b style="font-size:34px">${levelOf(S.xp)+1}</b><span>${TITLES[levelOf(S.xp)]} · ${S.xp} XP</span></div>
+  <div class="tile"><span>Bosses beaten</span><b style="font-size:34px">${Object.values(S.boss).filter(Boolean).length} / 6</b><span>Lightning record: ${S.best}</span></div></div>
+ <div class="grid2" style="margin-bottom:20px"><div class="panel"><h3>Accuracy by day</h3><p class="note" style="margin:4px 0 12px">Last 14 study days. The goal line is 85%.</p>
+  ${last14.length?`<div style="display:flex;align-items:flex-end;gap:6px;height:170px;border-bottom:2px solid var(--line);position:relative"><div style="position:absolute;left:0;right:0;bottom:85%;border-top:2px dashed var(--pink)"></div>${last14.map(d=>{const r=S.days[d],p=r.n?r.c/r.n:0;return `<div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%" title="${d}: ${r.c}/${r.n}"><div style="height:${Math.max(2,p*100)}%;background:var(--blue);border-radius:5px 5px 0 0"></div></div>`}).join("")}</div><div style="display:flex;gap:6px;font-size:11.5px;color:var(--soft);margin-top:4px">${last14.map(d=>`<span style="flex:1;text-align:center">${d.slice(5).replace("-","/")}</span>`).join("")}</div>`:`<p>No sessions yet. Answer a few problems and they'll show up here.</p>`}</div>
+  <div class="panel"><h3>Focus next on</h3>${weak.length?weak.map(o=>`<p style="margin:10px 0"><b>${o.v}</b> · ${Math.round(o.p*100)}% correct<br><button class="btn ghost" style="margin-top:6px" data-act="practice:${o.k}:23">Practice ${o.v.toLowerCase()}</button></p>`).join(""):`<p class="note">Try at least 4 problems in a few topics and the weakest ones will show up here.</p>`}
+   <p class="note">Missed problems waiting for a redo: <b>${S.missed.length}</b>${S.missed.length?` · <a href="#practice" id="goMiss">redo them</a>`:""}</p></div></div>
+ <div class="panel" style="margin-bottom:20px"><h3>Accuracy &amp; speed by topic</h3><div class="scroll"><table class="stack"><thead><tr><th>Topic</th><th>Tried</th><th>Correct</th><th>Avg time</th></tr></thead><tbody>${Object.entries(TOPICS).map(([k,v])=>{const s=S.stats[k]||{n:0,c:0};return `<tr><td>${v}</td><td>${s.n}</td><td>${s.n?Math.round(s.c/s.n*100)+"%":"–"}</td><td>${s.q?Math.round(s.s/s.q)+" s":"–"}</td></tr>`}).join("")}</tbody></table></div><p class="note">Time runs from when a problem appears until he answers; any single wait over 5 minutes counts as 5. Real test pace: about 5½ minutes per passage, or just under a minute per question.</p></div>
+ <div class="panel" style="margin-bottom:20px"><h3>Session log</h3>${days.length?`<div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Problems</th><th>Correct</th><th>Time</th><th>Sec/Q</th><th>XP</th><th>Topics worked</th></tr></thead><tbody>${days.map(([d,r])=>`<tr><td>${new Date(d+"T12:00").toLocaleDateString([], {weekday:"short",month:"short",day:"numeric"})}</td><td>${r.n}</td><td>${r.n?Math.round(r.c/r.n*100)+"%":"–"}</td><td>${fmtMin(r.sec)}</td><td>${r.qn?Math.round(r.qt/r.qn):"–"}</td><td>${r.xp}</td><td>${Object.entries(r.top).map(([k,t])=>`${TOPICS[k]?TOPICS[k].split(/[ ,&]/)[0]:"Coach"} ${t.c}/${t.n}`).join(", ")}</td></tr>`).join("")}</tbody></table></div>`:`<p class="note">Nothing logged yet.</p>`}
+  ${S.tests.length?`<h3 style="margin:18px 0 6px">Practice tests</h3><table><tr><th>Date</th><th>Test</th><th>Time used</th><th style="text-align:right">Score</th></tr>${S.tests.map(t=>`<tr><td>${esc(t.d)}</td><td>${t.n==36?"Full section":"Mini"}</td><td>${t.u!=null?Math.floor(t.u/60)+":"+String(t.u%60).padStart(2,"0"):"–"}</td><td style="text-align:right">${t.c}/${t.n} (${Math.round(t.c/t.n*100)}%)</td></tr>`).join("")}</table>`:""}</div>
+ <div class="panel" style="margin-bottom:20px"><h3>Mistake log</h3>${(()=>{const mtc=S.mt||{},tot=MT.reduce((a,m)=>a+(mtc[m[0]]||0),0);if(!tot)return `<p class="note">After a missed question, tap “Why did I miss it?” on the feedback card. Patterns show up here.</p>`;
+  const top=MT.slice().sort((a,b)=>(mtc[b[0]]||0)-(mtc[a[0]]||0))[0];const recent=(S.mlog||[]).slice(-8).reverse();
+  return `<div class="mast">${MT.map(m=>`<div class="mrow"><span>${m[1]}</span><div class="bar"><i style="width:${(mtc[m[0]]||0)/tot*100}%"></i></div><em>${mtc[m[0]]||0}</em></div>`).join("")}</div>
+  <p class="note" style="margin-top:10px">Most common: <b>${top[1]}</b>. ${({content:"Study that topic in Practice (Warm-up and Test-level) before more timed work.",method:"Reread the Toolkit strategy for that question type, then redo similar problems.",timing:"Use the checkpoints and the move-on rule in the next test simulation.",careless:"Add one check step: reread the last sentence before choosing.",changed:"Only change an answer when you can point to a specific reason."})[top[0]]}</p>
+  ${recent.length?`<p class="note">Recent: ${recent.map(r=>`${esc(TOPICS[r.t]||r.t)} (${esc((MT.find(m=>m[0]==r.m)||["",""])[1])})`).join(" · ")}</p>`:""}
+  <p class="note"><b>Weekly review:</b> pick five logged mistakes, redo them without the explanation, say the right strategy in one sentence, then try two similar problems.</p>`})()}</div>
+ <div class="grid2"><div class="panel"><h3>Backup &amp; restore</h3>
+  <p class="note" style="margin:4px 0 10px">Auto-saved on this device: ${saveOK?saved:"<b style='color:var(--red)'>saving is blocked in this browser</b>"}. Back up to a file to move progress to another computer or keep it safe if browser data is cleared.</p>
+  <div class="row">${window.claude?"":`<button class="btn" id="bkDown">Download backup file</button>`}<button class="btn ghost" id="bkCopy">Copy backup code</button><label class="btn ghost" style="display:inline-flex;align-items:center">Restore from file<input type="file" id="bkFile" accept=".json,application/json" hidden></label></div>
+  <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:600">Restore from pasted code</summary><textarea id="bkText" rows="4" style="width:100%;margin-top:8px" placeholder="Paste backup code here"></textarea><button class="btn ghost" id="bkPaste" style="margin-top:8px">Restore</button></details>
+  <p class="note" id="bkMsg"></p></div>
+  <div class="panel"><h3>Coach settings</h3>${sample?`<p>Live Coach is on: this page is running inside Claude.</p>`:`<p class="note" style="margin:4px 0 10px">The hints, explanations and trap notes work everywhere. For live chat with Coach outside Claude, a parent can paste an Anthropic API key from console.anthropic.com. It is stored only in this browser and sent only to Anthropic. Usage is billed to that account (typically a few cents a session).</p>
+   <div class="row"><input type="password" id="keyIn" placeholder="${apiKey()?"Key saved · paste a new one to replace":"sk-ant-..."}" autocomplete="off" style="flex:1;min-width:200px" aria-label="Anthropic API key"><button class="btn" id="keySave">Save key</button>${apiKey()?`<button class="btn ghost" id="keyDel">Remove</button>`:""}</div><p class="note" id="keyMsg">${apiKey()?"Live Coach is on.":"Live Coach is off."}</p>`}</div></div>`;
+ $$("#progBox [data-act]").forEach(b=>b.onclick=()=>act(b.dataset.act));const gm=$("#goMiss");if(gm)gm.onclick=e=>{e.preventDefault();act("practice:mix:miss")};
+ const msg=t=>$("#bkMsg").textContent=t;$("#repBtn").onclick=sendReport;
+ if($("#bkDown"))$("#bkDown").onclick=()=>{try{const blob=new Blob([JSON.stringify(S)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="argy-isee-progress-"+today()+".json";document.body.appendChild(a);a.click();a.remove();msg("Backup downloaded. Keep it somewhere safe.")}catch(e){msg("Download isn't allowed here. Use Copy backup code instead.")}};
+ $("#bkCopy").onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S));msg("Backup code copied. Paste it into a note or email to keep it.")}catch(e){$("#bkText").value=JSON.stringify(S);$("#bkText").closest("details").open=true;msg("Copy it from the box below.")}};
+ const restore=txt=>{try{const o=JSON.parse(txt);if(!o||typeof o.xp!="number"||!o.stats)throw 0;S=Object.assign({xp:0,streak:{d:"",n:0},stats:{},missed:[],badges:[],plan:{},boss:{},best:0,tests:[],fast:0,chal:0,asked:0,days:{}},o);save();drawHeader();drawProgress();toast("Progress restored")}catch(e){msg("That doesn't look like a valid backup.")}};
+ $("#bkFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>restore(r.result);r.readAsText(f)};
+ $("#bkPaste").onclick=()=>restore($("#bkText").value.trim());
+ const ks=$("#keySave");if(ks)ks.onclick=()=>{const v=$("#keyIn").value.trim();if(!/^sk-ant-/.test(v)){$("#keyMsg").textContent="That doesn't look like an Anthropic key (it starts with sk-ant-).";return}try{localStorage.setItem(KKEY,v)}catch(e){}refreshStatus();drawProgress();toast("Live Coach is on")};
+ const kd=$("#keyDel");if(kd)kd.onclick=()=>{try{localStorage.removeItem(KKEY)}catch(e){}refreshStatus();drawProgress()}}
+
+/* ---------- Home ---------- */
+function drawMastery(){$("#mastery").innerHTML=Object.entries(TOPICS).map(([k,v])=>{const s=S.stats[k];const pct=s&&s.n?Math.round(s.c/s.n*100):null;return `<div class="mrow"><span>${v}</span><div class="bar"><i style="width:${pct||0}%"></i></div><em>${pct==null?"–":pct+"%"}</em></div>`}).join("")}
+function drawBadges(){$("#badges").innerHTML=BADGES.map(([id,n,ab])=>`<div class="bdg ${S.badges.includes(id)?"got":""}"><i>${ab}</i>${n}</div>`).join("")}
+$$(".tile").forEach(t=>t.onclick=()=>location.hash="#"+t.dataset.go);
+
+/* ---------- Router ---------- */
+const VIEWS=["home","practice","boss","lightning","test","plan","toolkit","progress"];
+function route(){let v=location.hash.slice(1);if(!VIEWS.includes(v))v="home";
+ if(LT&&v!="lightning"){clearInterval(LT.timer);LT=null}
+ $$(".view").forEach(s=>s.classList.toggle("on",s.id=="v-"+v));$$("#nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")=="#"+v));
+ if(v=="home"){drawMastery();drawBadges();drawMission()}
+ if(v=="practice"&&(!pcur||pAnswered))nextP();
+ if(v=="boss"&&(!B||B.done))leaveBoss();
+ if(v=="lightning"&&!LT)drawLightning();
+ if(v=="test"&&!TS)drawTestHome();
+ if(v=="plan")drawPlan();
+ if(v=="progress")drawProgress();
+ window.scrollTo(0,0)}
+addEventListener("hashchange",route);
+addEventListener("storage",e=>{if(e.key==KEY&&e.newValue){try{S=Object.assign(S,JSON.parse(e.newValue));drawHeader()}catch(x){}}});
+drawHeader();buildQueue();route();
+}
+</script>
+</body>
+</html>
